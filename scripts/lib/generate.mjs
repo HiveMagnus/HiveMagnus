@@ -2,7 +2,7 @@
 // Markdown doc in one file). Both are written into dist/ by the build and served by the dev server.
 import { compareVersions, origin, pinnedVersion, sinceRelease } from "./site-data.mjs";
 
-const hiveRepo = "https://github.com/ChefTaco/hive";
+const hiveRepo = "https://github.com/HiveMagnus/Hive";
 const columns = [
   ["oathweave", "Oathweave"],
   ["emberpath", "Emberpath"],

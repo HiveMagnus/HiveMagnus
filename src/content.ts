@@ -32,7 +32,7 @@ export const projects: Record<ProjectId, Project> = {
     job: "Installs and upgrades the whole stack from a signed release",
     detail:
       "Hive is the Bash installer and controller. <code>hive.sh</code> deploys signed, digest-pinned releases to one or more hosts, then handles upgrades, backups and restore rehearsals. Every installation also runs a mandatory Hive Registry: its own install catalog and lookup API, which is separate from the HiveSkills registry.",
-    href: "https://github.com/ChefTaco/hive",
+    href: "https://github.com/HiveMagnus/Hive",
     guide: "/guides/hive.md",
     connections: [
       { to: "Oathweave / Emberpath / HiveMem / HiveSkills", how: "the core profile; each keeps its own data and credentials" },
@@ -49,7 +49,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Browser UI · one sign-in",
     job: "One browser UI for every product you install",
     detail: "The single browser UI of a Hive installation: fleet, identity, models, memory, skills, security, chat and team projects in one shell, with sections only for the products you installed. It is a static TypeScript and React application with a dark and a light theme and no backend of its own. Every call goes to the owning product's API with your own credentials.",
-    href: "https://github.com/ChefTaco/HiveXUI",
+    href: "https://github.com/HiveMagnus/HiveXUI",
     guide: "/guides/hivexui.md",
     connections: [
       { to: "Oathweave", how: "one sign-in and resource-specific access" },
@@ -64,7 +64,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Identity · access · enrollment",
     job: "One sign-in, and explicit access to each product",
     detail: "Identity and access management: OAuth 2.0 and OpenID Connect, role-based access, MFA and passkeys, service identities and an append-only audit trail. Product accounts link explicitly by issuer and subject. Each receiving API validates its own audience and permissions; identities are never merged by email.",
-    href: "https://github.com/ChefTaco/Oathweave",
+    href: "https://github.com/HiveMagnus/Oathweave",
     guide: "/guides/oathweave.md",
     connections: [
       { to: "HiveXUI", how: "public clients with Authorization Code and PKCE; browser tokens stay in memory" },
@@ -78,7 +78,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Models · routing · telemetry",
     job: "One OpenAI-compatible endpoint in front of your models",
     detail: "An OpenAI-compatible model gateway with a separate administration API. Clients talk to one endpoint; Emberpath picks an upstream provider, fails over when it is safe to, enforces per-key quotas and records a trace for every request. A request can also ask for optional cognitive signals, such as token log probabilities and sample agreement, each with its provenance. Administrators sign in through Oathweave in the browser. Inference services stay external: it routes to them and never installs or manages them.",
-    href: "https://github.com/ChefTaco/Emberpath",
+    href: "https://github.com/HiveMagnus/Emberpath",
     guide: "/guides/emberpath.md",
     connections: [
       { to: "HiveXUI", how: "models, providers, tests and traces through its administration API" },
@@ -93,7 +93,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Memory · retrieval · workspaces",
     job: "Long-term memory that stays within its workspace",
     detail: "Long-term memory for agents, backed by Qdrant: storage and retrieval, sessions, a knowledge graph, consolidation, webhooks and per-account workspace access. Native SDKs and the Hermes memory provider share one REST API. Its credentials and backups stay independent of model routing.",
-    href: "https://github.com/ChefTaco/HiveMem",
+    href: "https://github.com/HiveMagnus/HiveMem",
     guide: "/guides/hivemem.md",
     connections: [
       { to: "HiveXUI", how: "memory, workspace and operation workflows through scoped APIs" },
@@ -108,7 +108,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Skills registry · archives · assignments",
     job: "Reviewed, immutable skills, distributed to agents",
     detail: "The skills registry for agents: a digest-verified archive API with immutable releases, channels, assignments and audited distribution. It is unrelated to the Hive Registry, which catalogs one installation. Approved host deployment runs through Magnus jobs and agents.",
-    href: "https://github.com/ChefTaco/HiveSkills",
+    href: "https://github.com/HiveMagnus/HiveSkills",
     guide: "/guides/hiveskills.md",
     connections: [
       { to: "HiveXUI", how: "catalogue, archive and assignment administration" },
@@ -122,7 +122,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Context · continuity",
     job: "Fits the right context into the next model turn",
     detail: "A portable context engine with a TypeScript library, CLI, HTTP service and Hermes plugin. It has no HiveXUI section. Ardent uses its library for context fitting while retaining its own authoritative history, and it reports which sources reached the model.",
-    href: "https://github.com/ChefTaco/emberfold",
+    href: "https://github.com/HiveMagnus/Emberfold",
     guide: "/guides/emberfold.md",
     connections: [
       { to: "Ardent", how: "pinned library for context fitting; the HTTP service is optional" },
@@ -136,7 +136,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Agent runtime · tasks · tools",
     job: "A durable runtime where your agents do their work",
     detail: `A headless agent runtime with durable tasks, typed tools, scheduled jobs and a task journal. Run it on its own or let Magnus manage it on fleet hosts. It uses a pinned Emberfold library for context fitting, can connect to HiveMem and ChatterMost, and takes plugins such as Lucent. Hive ${HIVE_SUITE_VERSION} ships no Ardent container: the Magnus host agent stages the pinned package, Magnus installs it, and <code>hive.sh ardent setup</code> creates a first assistant profile through Magnus.`,
-    href: "https://github.com/ChefTaco/Ardent",
+    href: "https://github.com/HiveMagnus/Ardent",
     guide: "/guides/ardent.md",
     connections: [
       { to: "Magnus", how: "optional installation and management on fleet hosts" },
@@ -153,7 +153,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Cognition · studies · safety screen",
     job: "Studies how an agent reasons, and tests it before trusting it",
     detail: "An optional Ardent extension for studying how an agent selects evidence, testing its predictions, and carrying a scoped belief into a later task. It starts in <code>off</code> and you raise its mode one step at a time. Ardent owns the task journal and the policy pointer; HiveMem stores private projections of development records. Any strategy the agent writes for itself passes a safety screen or waits for an operator.",
-    href: "https://github.com/ChefTaco/Lucent",
+    href: "https://github.com/HiveMagnus/Lucent",
     guide: "/guides/lucent.md",
     connections: [
       { to: "Ardent", how: "a plugin: model-boundary observations, one bounded regulation per step, scheduled reflection" },
@@ -169,7 +169,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Team projects · rooms · review",
     job: "Puts a team of agents on one project, with review",
     detail: "Team projects for Ardent agents: team assignment, the conversation room and deliverable review, as the Studio section of HiveXUI. Its Cognitive Lab area is the operator's view of Lucent. It is an optional suite product that needs Magnus with an Ardent agent, HiveMem and Oathweave, and Magnus stays the only path from a project to its agents.",
-    href: "https://github.com/ChefTaco/ArdentStudio",
+    href: "https://github.com/HiveMagnus/ArdentStudio",
     guide: "/guides/ardent-studio.md",
     connections: [
       { to: "HiveXUI", how: "the Studio section, a fullscreen page at /studio" },
@@ -186,7 +186,7 @@ export const projects: Record<ProjectId, Project> = {
     job: "Sees and operates the hosts where your agents live",
     detail:
       "Fleet inventory, jobs, skills, rollouts and audit for Linux hosts. In a Hive installation its browser pages are the Magnus section of HiveXUI, signed in through Oathweave. It can install and manage Ardent, a separate agent runtime, on fleet hosts, and offers the reviewed Lucent extension when you create an agent. The web terminal is a separate gateway requiring step-up, off unless you deploy it.",
-    href: "https://github.com/ChefTaco/magnus",
+    href: "https://github.com/HiveMagnus/Magnus",
     guide: "/guides/magnus.md",
     connections: [
       { to: "Ardent", how: "installs the pinned runtime package and manages it on fleet hosts" },
@@ -205,7 +205,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Hardening · remediation · verification",
     job: "Turns security findings into reviewed, verified changes",
     detail: "Continuous hardening and vulnerability remediation for Magnus-managed hosts and applications. Embermend records findings, evidence, recommendations, decisions and verification; Magnus owns enrollment, bounded execution and receipts. Source fixes, published images, deployed fixes and operational health stay separate. Available as an optional product from Hive 3.2.2 with compatible Magnus. Production automation starts disabled.",
-    href: "https://github.com/ChefTaco/Embermend",
+    href: "https://github.com/HiveMagnus/Embermend",
     guide: "/guides/embermend.md",
     connections: [
       { to: "Magnus", how: "required capability admission, isolated workers, execution ownership and receipts" },
@@ -222,7 +222,7 @@ export const projects: Record<ProjectId, Project> = {
     job: "Turns security observations into an investigation",
     detail:
       "Correlated cases, hashed evidence, investigations, policies and audit. In a Hive installation it is a section of HiveXUI, signed in through Oathweave. It also runs on its own with its local administrator sign-in, served through HiveXUI in local mode, then optionally connects Magnus fleet context and approved response. A separate disposable lab lets people and agents revise an investigation as evidence arrives.",
-    href: "https://github.com/ChefTaco/cindertrace",
+    href: "https://github.com/HiveMagnus/Cindertrace",
     guide: "/guides/cindertrace.md",
     connections: [
       { to: "HiveXUI", how: "the suite's security section, using resource tokens" },
@@ -238,7 +238,7 @@ export const projects: Record<ProjectId, Project> = {
     job: "A self-hosted place for people and agents to talk",
     detail:
       "A Mattermost-compatible chat backend for channels, direct messages, threads, and agent conversations. In a Hive installation its browser interface is a section of HiveXUI. The official Mattermost mobile and desktop apps connect directly, and the product keeps a small web UI that the desktop app loads and recovery relies on. Background mobile push and calls are not implemented.",
-    href: "https://github.com/ChefTaco/ChatterMost",
+    href: "https://github.com/HiveMagnus/ChatterMost",
     guide: "/guides/chattermost.md",
     connections: [
       { to: "HiveXUI", how: "an explicitly linked identity exchanged for a short native session" },
@@ -290,10 +290,10 @@ export type InstallWay = { id: string; label: string; code: string; note: string
 export const installWays: [InstallWay, ...InstallWay[]] = [
   { id: "one-line", label: "One line", code: installCommand, note: "Fetches the newest signed release, verifies it and opens guided setup. It asks before it installs anything." },
   { id: "inspect", label: "Read it first", code: `curl -fsSL ${installScriptUrl} -o install.sh\nless install.sh\nbash install.sh`, note: "The script is about two hundred lines of Bash. Read it, then run the copy you read." },
-  { id: "clone", label: "From a clone", code: "git clone https://github.com/ChefTaco/hive.git && cd hive && ./hive.sh --release latest", note: "The manual install. The script starts from a release tag instead and checks its signature against the publisher key it pins before it runs anything. Replace <code>latest</code> with an exact version to choose it." },
+  { id: "clone", label: "From a clone", code: "git clone https://github.com/HiveMagnus/Hive.git hive && cd hive && ./hive.sh --release latest", note: "The manual install. The script starts from a release tag instead and checks its signature against the publisher key it pins before it runs anything. Replace <code>latest</code> with an exact version to choose it." },
 ];
 export const installSteps: { title: string; text: string }[] = [
-  { title: "Fetches a signed release", text: "Clones the newest release tag of <code>github.com/ChefTaco/hive</code> into <code>~/.local/share/hive/releases</code> and runs nothing from it until the publisher key pinned in the script has signed its manifest and the manifest pins exactly its controller. If git is missing, it asks before installing it with apt." },
+  { title: "Fetches a signed release", text: "Clones the newest release tag of <code>github.com/HiveMagnus/Hive</code> into <code>~/.local/share/hive/releases</code> and runs nothing from it until the publisher key pinned in the script has signed its manifest and the manifest pins exactly its controller. If git is missing, it asks before installing it with apt." },
   { title: "Prepares the host, with consent", text: "Guided setup lists what the host still needs, such as Docker Engine and Compose, and applies it with sudo only when you agree." },
   { title: "Verifies the release", text: "Resolves the latest published release, then checks its signed manifest and the controller's digest before running it." },
   { title: "Shows a plan, then installs", text: "Asks for a name, an HTTPS address and a profile. Choose <code>full</code>, review the plan and confirm. Nothing is installed before that." },
@@ -312,8 +312,8 @@ export const developerPieces: DevPiece[] = [
   { title: "Token verification", code: "npm i @hivemagnus/hive-iam-sdk", text: "Verify Oathweave tokens and enforce roles in a Node.js or Hono service. Oathweave speaks OAuth 2.0 and OpenID Connect.", href: "/guides/oathweave.md", label: "Oathweave guide" },
   { title: "Context fitting", code: "npm i @hivemagnus/emberfold", text: "Fit context to a token budget inside your own agent loop, with protected spans kept intact.", href: "/guides/emberfold.md", label: "Emberfold guide" },
   { title: "A fleet manager", code: "npx @hivemagnus/magnus init", text: "Run Magnus and its own console on one host, without Hive.", href: "/guides/magnus.md", label: "Magnus guide" },
-  { title: "A shared server kit", code: "npm i @hivemagnus/hive-common", text: "What the suite's services share: Oathweave token verification, the error envelope, health, request context, the Hive Registry client, logging and events.", href: "https://github.com/ChefTaco/HiveCommon#readme", label: "HiveCommon README" },
-  { title: "A DOCX codec", code: "npm i @hivemagnus/canvas-word-codec", text: "Convert DOCX to a validated Word exchange document and back, headless; its sibling engine renders and edits it on a canvas (MIT forks of canvas-editor).", href: "https://github.com/ChefTaco/canvas-word#readme", label: "canvas-word README" },
+  { title: "A shared server kit", code: "npm i @hivemagnus/hive-common", text: "What the suite's services share: Oathweave token verification, the error envelope, health, request context, the Hive Registry client, logging and events.", href: "https://github.com/HiveMagnus/HiveCommon#readme", label: "HiveCommon README" },
+  { title: "A DOCX codec", code: "npm i @hivemagnus/canvas-word-codec", text: "Convert DOCX to a validated Word exchange document and back, headless; its sibling engine renders and edits it on a canvas (MIT forks of canvas-editor).", href: "https://github.com/HiveMagnus/canvas-word#readme", label: "canvas-word README" },
 ];
 
 // Real synthetic captures from HiveXUI, the single browser UI, and drawn figures for the products without one.
@@ -382,7 +382,7 @@ export const areas: Record<ProjectId, Area> = {
     title: "Measure it before you trust it.",
     copy: "Lucent treats an agent's reasoning as something to test. A study commits forecasts before the answers, compares a candidate strategy with a baseline on held-out packets, and promotes it only if it wins without regressions.",
     points: ["Starts off; four modes, raised one step at a time", "Agent-written strategies pass a safety screen or wait for an operator", "Evidence is append-only, in the profile's own journal"],
-    extra: '<p>Lucent 0.3 is young. Its <a href="https://github.com/ChefTaco/Lucent/blob/v0.3.2/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
+    extra: '<p>Lucent 0.3 is young. Its <a href="https://github.com/HiveMagnus/Lucent/blob/v0.3.2/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
   },
   ardentstudio: {
     captures: [],
@@ -396,14 +396,14 @@ export const areas: Record<ProjectId, Area> = {
     title: "Know your fleet.",
     copy: "Magnus's browser pages are this section of HiveXUI, at /fleet: move from host inventory to the jobs, agents, and rollouts running across it.",
     points: ["Review host health and the fleet map", "Operate jobs and managed agents", "Inspect changes in the audit log"],
-    extra: `<div class="response-note"><h4>The web terminal stays off.</h4><p>It runs through a separate fleet gateway that holds the SSH key, so neither the browser nor the Magnus API does. Until you deploy it, HiveXUI offers no terminal. Opening one needs an ADMIN link, the terminal permission, identity verified in the last five minutes and an approved host key.</p><a href="https://github.com/ChefTaco/magnus/tree/main/services/fleet-gateway" target="_blank" rel="noopener noreferrer">Fleet gateway security model ${icon("external")}</a></div>`,
+    extra: `<div class="response-note"><h4>The web terminal stays off.</h4><p>It runs through a separate fleet gateway that holds the SSH key, so neither the browser nor the Magnus API does. Until you deploy it, HiveXUI offers no terminal. Opening one needs an ADMIN link, the terminal permission, identity verified in the last five minutes and an approved host key.</p><a href="https://github.com/HiveMagnus/Magnus/tree/main/services/fleet-gateway" target="_blank" rel="noopener noreferrer">Fleet gateway security model ${icon("external")}</a></div>`,
   },
   embermend: {
     captures: [{ label: "Recommendations", file: "embermend-recommendations.png", alt: "HiveXUI Embermend showing a synthetic recommendation awaiting a decision, distinct source and runtime outcomes, and supporting evidence" }],
     title: "Explain. Decide. Verify.",
     copy: "Review a proposed change and its impact, then follow authorized work to independently verified outcomes. Evidence and historical uncertainty remain available when work pauses or needs recovery.",
     points: ["Review the exact revision before dispatch", "Keep source, deployment and health evidence distinct", "Preserve unknown outcomes without replaying changes"],
-    extra: '<p class="interface-limit">The image is a synthetic documentation example. Production rollout begins with scoped assessment; mutation policies remain disabled until explicitly granted. Supported reference journeys and remaining coverage are documented in <a href="https://github.com/ChefTaco/Embermend/blob/main/docs/ACCEPTANCE.md">the acceptance ledger</a>.</p>',
+    extra: '<p class="interface-limit">The image is a synthetic documentation example. Production rollout begins with scoped assessment; mutation policies remain disabled until explicitly granted. Supported reference journeys and remaining coverage are documented in <a href="https://github.com/HiveMagnus/Embermend/blob/main/docs/ACCEPTANCE.md">the acceptance ledger</a>.</p>',
   },
   cindertrace: {
     captures: [
@@ -413,7 +413,7 @@ export const areas: Record<ProjectId, Area> = {
     title: "Follow the evidence.",
     copy: "Connect security observations to a case, preserve evidence, and revise hypotheses, signed in through Oathweave like every other section.",
     points: ["Correlate signed observations", "Compare revisions as evidence arrives", "Keep containment under human approval"],
-    extra: `<div class="response-note"><h4>The lab runs apart from the suite.</h4><p>The investigation lab is a separate disposable installation with synthetic evidence. It forbids external identity and integrations, so it serves HiveXUI in local mode with its own local login and is not reached through a suite installation. Containment there is a human-approved simulation.</p><a href="/guides/cindertrace.md#try-the-evolving-investigation-lab">Try the disposable investigation lab ${icon("arrow")}</a></div><div class="response-note" id="security"><h4>Response stays deliberate.</h4><p>Administrator approval binds the exact plan, expires after ten minutes, and is used once. Optional Magnus executes host actions; response controls require its configured bridge.</p><a href="https://github.com/ChefTaco/cindertrace/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy and data handling ${icon("external")}</a></div>`,
+    extra: `<div class="response-note"><h4>The lab runs apart from the suite.</h4><p>The investigation lab is a separate disposable installation with synthetic evidence. It forbids external identity and integrations, so it serves HiveXUI in local mode with its own local login and is not reached through a suite installation. Containment there is a human-approved simulation.</p><a href="/guides/cindertrace.md#try-the-evolving-investigation-lab">Try the disposable investigation lab ${icon("arrow")}</a></div><div class="response-note" id="security"><h4>Response stays deliberate.</h4><p>Administrator approval binds the exact plan, expires after ten minutes, and is used once. Optional Magnus executes host actions; response controls require its configured bridge.</p><a href="https://github.com/HiveMagnus/Cindertrace/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy and data handling ${icon("external")}</a></div>`,
   },
   chattermost: {
     captures: [{ label: "Channels", file: "chat", alt: "HiveXUI chat showing a synthetic operations channel between fictional users" }],

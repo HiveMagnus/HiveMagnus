@@ -90,7 +90,7 @@ const once = (key, task) => {
 
 // Links to this repository's main branch are checked against the working tree, so a pull request
 // can link a file it adds.
-const isSelf = (owner, repo, ref) => `${owner}/${repo}`.toLowerCase() === "cheftaco/hivemagnus" && ref === "main";
+const isSelf = (owner, repo, ref) => `${owner}/${repo}`.toLowerCase() === "hivemagnus/hivemagnus" && ref === "main";
 async function rawFile(owner, repo, ref, path) {
   if (isSelf(owner, repo, ref)) {
     const file = join(root, decodeURIComponent(path));

@@ -27,8 +27,8 @@ if (!existsSync(join(dist, "index.html"))) {
 }
 
 const patterns = [
-  /ChefTaco\/hive\/(?:blob|tree)\/v(\d+\.\d+\.\d+)\//g,
-  /ChefTaco\/hive\/releases\/tag\/v(\d+\.\d+\.\d+)\b/g,
+  /HiveMagnus\/Hive\/(?:blob|tree)\/v(\d+\.\d+\.\d+)\//g,
+  /HiveMagnus\/Hive\/releases\/tag\/v(\d+\.\d+\.\d+)\b/g,
   /--release (\d+\.\d+\.\d+)\b/g,
   /\bHive (\d+\.\d+\.\d+),? (?:installs|pins|stages|keeps|still)\b/g,
 ];
@@ -49,7 +49,7 @@ const github = async path => {
   return response.json();
 };
 const raw = async path => {
-  const response = await fetch(`https://raw.githubusercontent.com/ChefTaco/hive/v${data.current}/${path}`);
+  const response = await fetch(`https://raw.githubusercontent.com/HiveMagnus/Hive/v${data.current}/${path}`);
   if (!response.ok) throw new Error(`HTTP ${response.status} fetching ${path} at v${data.current}`);
   return Buffer.from(await response.arrayBuffer());
 };
@@ -80,7 +80,7 @@ if (flags.has("--manifest")) {
 }
 
 if (flags.has("--latest")) {
-  const latest = (await github("/repos/ChefTaco/hive/releases/latest")).tag_name.replace(/^v/, "");
+  const latest = (await github("/repos/HiveMagnus/Hive/releases/latest")).tag_name.replace(/^v/, "");
   if (compareVersions(latest, data.current) > 0) failures.push(`Hive ${latest} is published, but the site is reviewed against ${data.current}: follow docs/agent-guides.md ("When a suite release ships") and run scripts/sync-versions.mjs`);
 }
 

@@ -2,7 +2,7 @@
 
 > The open source stack for agents you run yourself, full-stack agent management on your own infrastructure: Hive for suite installation and recovery; HiveXUI for the single browser UI; Oathweave for identity; Emberpath for model routing; HiveMem for memory; HiveSkills for skills distribution; Magnus for Linux fleet operations; Embermend for reviewed remediation and verification; Ardent for durable agent tasks; Lucent, an optional Ardent extension, for studies of how an agent reasons; Ardent Project Studio for team projects of Ardent agents; Cindertrace for security investigations, cases, and evidence; ChatterMost for conversation; Emberfold for context continuity.
 
-The products keep their own repositories and stores. Embermend requires compatible Magnus; other integrations are optional and require configuration. In a Hive installation, HiveXUI is the browser UI for every installed product, with sections only for those products. Ardent has its own repository, can be managed by Magnus, and bundles the Emberfold library; a separate Emberfold HTTP service is not required. Ardent Project Studio is an optional suite product that needs Magnus with an Ardent agent, HiveMem and Oathweave. Lucent is an optional Ardent extension that Magnus's New Agent offers; it is not a component of the Hive manifest and starts off. Inference services and model storage remain external to Hive. This website publishes documentation, sample UI captures and one short bootstrap script, https://hivemagnus.com/install.sh (`curl -fsSL https://hivemagnus.com/install.sh | bash`), which only clones the Hive launcher from GitHub and starts its guided setup; it is not a hosted agent service. The products use Apache-2.0. Hive installs only from a signed release. Its launcher accepts `--release latest` or an exact version and runs the matching tagged controller. The latest published suite release is at https://github.com/ChefTaco/hive/releases/latest; the suite installation guide reviews Hive {{hm.suite}}. Individual product guides identify their own reviewed versions.
+The products keep their own repositories and stores. Embermend requires compatible Magnus; other integrations are optional and require configuration. In a Hive installation, HiveXUI is the browser UI for every installed product, with sections only for those products. Ardent has its own repository, can be managed by Magnus, and bundles the Emberfold library; a separate Emberfold HTTP service is not required. Ardent Project Studio is an optional suite product that needs Magnus with an Ardent agent, HiveMem and Oathweave. Lucent is an optional Ardent extension that Magnus's New Agent offers; it is not a component of the Hive manifest and starts off. Inference services and model storage remain external to Hive. This website publishes documentation, sample UI captures and one short bootstrap script, https://hivemagnus.com/install.sh (`curl -fsSL https://hivemagnus.com/install.sh | bash`), which only clones the Hive launcher from GitHub and starts its guided setup; it is not a hosted agent service. The products use Apache-2.0. Hive installs only from a signed release. Its launcher accepts `--release latest` or an exact version and runs the matching tagged controller. The latest published suite release is at https://github.com/HiveMagnus/Hive/releases/latest; the suite installation guide reviews Hive {{hm.suite}}. Individual product guides identify their own reviewed versions.
 
 Guides include prerequisites, documented commands, expected results, and the public source revision reviewed. Follow the linked current repository documentation for upgrades and configuration changes. Before editing a repository, read its AGENTS.md.
 
@@ -33,26 +33,26 @@ Guides include prerequisites, documented commands, expected results, and the pub
 
 These public projects are not products of a Hive installation and have no guide on this site; follow their own repositories.
 
-- [HiveCommon](https://github.com/ChefTaco/HiveCommon): `@hivemagnus/hive-common` 0.12.0, the shared server kit the suite products use: one Oathweave token verifier, one error envelope, health, request IDs and trace context, client addresses and rate limits, service tokens, server-sent event streams, a Hive Registry client, safe logging and HiveEvents. A library, not an installed product.
-- [canvas-word](https://github.com/ChefTaco/canvas-word): a canvas-based Word document engine (`@hivemagnus/canvas-word-engine` 2.0.0, browser) and a headless DOCX codec (`@hivemagnus/canvas-word-codec` 1.3.0, Node.js), maintained MIT forks of canvas-editor projects.
+- [HiveCommon](https://github.com/HiveMagnus/HiveCommon): `@hivemagnus/hive-common` 0.12.0, the shared server kit the suite products use: one Oathweave token verifier, one error envelope, health, request IDs and trace context, client addresses and rate limits, service tokens, server-sent event streams, a Hive Registry client, safe logging and HiveEvents. A library, not an installed product.
+- [canvas-word](https://github.com/HiveMagnus/canvas-word): a canvas-based Word document engine (`@hivemagnus/canvas-word-engine` 2.0.0, browser) and a headless DOCX codec (`@hivemagnus/canvas-word-codec` 1.3.0, Node.js), maintained MIT forks of canvas-editor projects.
 - [Proser](https://github.com/HiveMagnus/proser): a self-hosted writing studio for long-form fiction (release 1.3.0), installed with its own Docker Compose files; draft and revise manuscripts, keep a story bible and export DOCX and EPUB. Writers with an Oathweave account sign in through Oathweave in the browser (OpenID Connect, with passkeys and MFA at Oathweave); 1.2.1 retired its Oathweave password relay, and 1.3.0 serves its audit log as HiveAuditRecord v1 for Cindertrace's collector. Local and GitHub accounts are unchanged.
 
 ## Repository instructions
 
-- [Hive AGENTS.md](https://raw.githubusercontent.com/ChefTaco/hive/main/AGENTS.md): Repository setup, checks, and contribution guidance.
-- [HiveXUI AGENTS.md](https://raw.githubusercontent.com/ChefTaco/HiveXUI/main/AGENTS.md): Browser boundaries and repository checks.
-- [Oathweave AGENTS.md](https://raw.githubusercontent.com/ChefTaco/Oathweave/main/AGENTS.md): Repository setup and checks.
-- [Emberpath AGENTS.md](https://raw.githubusercontent.com/ChefTaco/Emberpath/main/AGENTS.md): Repository setup and checks.
-- [HiveMem AGENTS.md](https://raw.githubusercontent.com/ChefTaco/HiveMem/main/AGENTS.md): Repository setup and checks.
-- [HiveSkills AGENTS.md](https://raw.githubusercontent.com/ChefTaco/HiveSkills/main/AGENTS.md): Repository setup and checks.
-- [Magnus AGENTS.md](https://raw.githubusercontent.com/ChefTaco/magnus/main/AGENTS.md): Repository setup, checks, and contribution guidance.
-- [Ardent AGENTS.md](https://raw.githubusercontent.com/ChefTaco/Ardent/main/AGENTS.md): Privacy rules, runtime invariants, and repository checks.
-- [Ardent Project Studio AGENTS.md](https://raw.githubusercontent.com/ChefTaco/ArdentStudio/main/AGENTS.md): Repository setup and checks.
-- [Lucent AGENTS.md](https://raw.githubusercontent.com/ChefTaco/Lucent/main/AGENTS.md): Privacy rules, plugin invariants, and repository checks.
-- [Cindertrace AGENTS.md](https://raw.githubusercontent.com/ChefTaco/cindertrace/main/AGENTS.md): Privacy gates, security boundaries, setup, and verification.
-- [ChatterMost AGENTS.md](https://raw.githubusercontent.com/ChefTaco/ChatterMost/main/AGENTS.md): Installation runbook and repository checks.
-- [Emberfold AGENTS.md](https://raw.githubusercontent.com/ChefTaco/emberfold/main/AGENTS.md): Repository setup, contracts, and verification.
-- [Embermend AGENTS.md](https://raw.githubusercontent.com/ChefTaco/Embermend/main/AGENTS.md): Strict TypeScript, managed execution boundaries and repository privacy gates.
-- [HiveCommon AGENTS.md](https://raw.githubusercontent.com/ChefTaco/HiveCommon/main/AGENTS.md): Repository setup and checks.
-- [canvas-word AGENTS.md](https://raw.githubusercontent.com/ChefTaco/canvas-word/main/AGENTS.md): Fork rules, privacy and repository checks.
+- [Hive AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Hive/main/AGENTS.md): Repository setup, checks, and contribution guidance.
+- [HiveXUI AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/HiveXUI/main/AGENTS.md): Browser boundaries and repository checks.
+- [Oathweave AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Oathweave/main/AGENTS.md): Repository setup and checks.
+- [Emberpath AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Emberpath/main/AGENTS.md): Repository setup and checks.
+- [HiveMem AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/HiveMem/main/AGENTS.md): Repository setup and checks.
+- [HiveSkills AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/HiveSkills/main/AGENTS.md): Repository setup and checks.
+- [Magnus AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Magnus/main/AGENTS.md): Repository setup, checks, and contribution guidance.
+- [Ardent AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Ardent/main/AGENTS.md): Privacy rules, runtime invariants, and repository checks.
+- [Ardent Project Studio AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/ArdentStudio/main/AGENTS.md): Repository setup and checks.
+- [Lucent AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Lucent/main/AGENTS.md): Privacy rules, plugin invariants, and repository checks.
+- [Cindertrace AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Cindertrace/main/AGENTS.md): Privacy gates, security boundaries, setup, and verification.
+- [ChatterMost AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/ChatterMost/main/AGENTS.md): Installation runbook and repository checks.
+- [Emberfold AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Emberfold/main/AGENTS.md): Repository setup, contracts, and verification.
+- [Embermend AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/Embermend/main/AGENTS.md): Strict TypeScript, managed execution boundaries and repository privacy gates.
+- [HiveCommon AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/HiveCommon/main/AGENTS.md): Repository setup and checks.
+- [canvas-word AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/canvas-word/main/AGENTS.md): Fork rules, privacy and repository checks.
 - [Proser AGENTS.md](https://raw.githubusercontent.com/HiveMagnus/proser/main/AGENTS.md): Repository setup and checks.

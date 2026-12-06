@@ -2,63 +2,63 @@
 # Do not include vulnerability details in public GitHub issues.
 
 # Hive
-Contact: https://github.com/ChefTaco/hive/security/advisories/new
-Policy: https://github.com/ChefTaco/hive/security/policy
+Contact: https://github.com/HiveMagnus/Hive/security/advisories/new
+Policy: https://github.com/HiveMagnus/Hive/security/policy
 
 # Magnus
-Contact: https://github.com/ChefTaco/magnus/security/advisories/new
-Policy: https://github.com/ChefTaco/magnus/security/policy
+Contact: https://github.com/HiveMagnus/Magnus/security/advisories/new
+Policy: https://github.com/HiveMagnus/Magnus/security/policy
 
 # HiveXUI
-Contact: https://github.com/ChefTaco/HiveXUI/security/advisories/new
-Policy: https://github.com/ChefTaco/HiveXUI/security/policy
+Contact: https://github.com/HiveMagnus/HiveXUI/security/advisories/new
+Policy: https://github.com/HiveMagnus/HiveXUI/security/policy
 
 # Oathweave
-Contact: https://github.com/ChefTaco/Oathweave/security/advisories/new
-Policy: https://github.com/ChefTaco/Oathweave/security/policy
+Contact: https://github.com/HiveMagnus/Oathweave/security/advisories/new
+Policy: https://github.com/HiveMagnus/Oathweave/security/policy
 
 # Emberpath
-Contact: https://github.com/ChefTaco/Emberpath/security/advisories/new
-Policy: https://github.com/ChefTaco/Emberpath/security/policy
+Contact: https://github.com/HiveMagnus/Emberpath/security/advisories/new
+Policy: https://github.com/HiveMagnus/Emberpath/security/policy
 
 # HiveMem
-Contact: https://github.com/ChefTaco/HiveMem/security/advisories/new
-Policy: https://github.com/ChefTaco/HiveMem/security/policy
+Contact: https://github.com/HiveMagnus/HiveMem/security/advisories/new
+Policy: https://github.com/HiveMagnus/HiveMem/security/policy
 
 # HiveSkills
-Contact: https://github.com/ChefTaco/HiveSkills/security/advisories/new
-Policy: https://github.com/ChefTaco/HiveSkills/security/policy
+Contact: https://github.com/HiveMagnus/HiveSkills/security/advisories/new
+Policy: https://github.com/HiveMagnus/HiveSkills/security/policy
 
 # Ardent Project Studio
-Contact: https://github.com/ChefTaco/ArdentStudio/security/advisories/new
-Policy: https://github.com/ChefTaco/ArdentStudio/security/policy
+Contact: https://github.com/HiveMagnus/ArdentStudio/security/advisories/new
+Policy: https://github.com/HiveMagnus/ArdentStudio/security/policy
 
 # Ardent
-Contact: https://github.com/ChefTaco/Ardent/security/advisories/new
-Policy: https://github.com/ChefTaco/Ardent/security/policy
+Contact: https://github.com/HiveMagnus/Ardent/security/advisories/new
+Policy: https://github.com/HiveMagnus/Ardent/security/policy
 
 # Embermend
-Contact: https://github.com/ChefTaco/Embermend/security/advisories/new
-Policy: https://github.com/ChefTaco/Embermend/security/policy
+Contact: https://github.com/HiveMagnus/Embermend/security/advisories/new
+Policy: https://github.com/HiveMagnus/Embermend/security/policy
 
 # Cindertrace
-Contact: https://github.com/ChefTaco/cindertrace/security/advisories/new
-Policy: https://github.com/ChefTaco/cindertrace/security/policy
+Contact: https://github.com/HiveMagnus/Cindertrace/security/advisories/new
+Policy: https://github.com/HiveMagnus/Cindertrace/security/policy
 
 # ChatterMost
-Contact: https://github.com/ChefTaco/ChatterMost/security/advisories/new
-Policy: https://github.com/ChefTaco/ChatterMost/security/policy
+Contact: https://github.com/HiveMagnus/ChatterMost/security/advisories/new
+Policy: https://github.com/HiveMagnus/ChatterMost/security/policy
 
 # Emberfold
-Contact: https://github.com/ChefTaco/emberfold/security/advisories/new
-Policy: https://github.com/ChefTaco/emberfold/security/policy
+Contact: https://github.com/HiveMagnus/Emberfold/security/advisories/new
+Policy: https://github.com/HiveMagnus/Emberfold/security/policy
 
 # HiveCommon
-Contact: https://github.com/ChefTaco/HiveCommon/security/advisories/new
-Policy: https://github.com/ChefTaco/HiveCommon/security/policy
+Contact: https://github.com/HiveMagnus/HiveCommon/security/advisories/new
+Policy: https://github.com/HiveMagnus/HiveCommon/security/policy
 
 # canvas-word
-Contact: https://github.com/ChefTaco/canvas-word/security/advisories/new
+Contact: https://github.com/HiveMagnus/canvas-word/security/advisories/new
 
 # Proser
 Contact: https://github.com/HiveMagnus/proser/security/advisories/new
