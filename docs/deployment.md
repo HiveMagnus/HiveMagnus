@@ -1,6 +1,6 @@
 # Cloudflare Pages deployment
 
-The `hivemagnus` Pages project connects to `ChefTaco/HiveMagnus`. Production follows `main`; other branches receive preview deployments. The canonical public URL is `https://hivemagnus.com/`.
+The `hivemagnus` Pages project connects to `HiveMagnus/HiveMagnus`. Production follows `main`; other branches receive preview deployments. The canonical public URL is `https://hivemagnus.com/`.
 
 | Setting | Value |
 | --- | --- |

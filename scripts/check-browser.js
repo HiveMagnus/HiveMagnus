@@ -2,7 +2,7 @@
 // playwright-cli run-code --filename scripts/check-browser.js
 async function checkBrowser(page) {
   const assert = (ok, message) => { if (!ok) throw new Error(message); };
-  const hasEcosystemLinks = hrefs => { const destinations = new Set(hrefs); return destinations.has("https://github.com/ChefTaco") && destinations.has("https://www.npmjs.com/~hivemagnus"); };
+  const hasEcosystemLinks = hrefs => { const destinations = new Set(hrefs); return destinations.has("https://github.com/HiveMagnus") && destinations.has("https://www.npmjs.com/~hivemagnus"); };
   const errors = [], consoleErrors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
@@ -41,7 +41,7 @@ async function checkBrowser(page) {
   assert(await clipboard() === installCommand, "Hero clipboard"); clipboardChecks++;
   const script = await page.request.get(new URL("/install.sh", page.url()).href);
   const scriptText = await script.text();
-  assert(script.ok() && scriptText.startsWith("#!/usr/bin/env bash\n") && scriptText.trimEnd().endsWith('main "$@"; exit') && scriptText.includes("https://github.com/ChefTaco/hive.git"), "install.sh is served whole and names the Hive repository");
+  assert(script.ok() && scriptText.startsWith("#!/usr/bin/env bash\n") && scriptText.trimEnd().endsWith('main "$@"; exit') && scriptText.includes("https://github.com/HiveMagnus/Hive.git"), "install.sh is served whole and names the Hive repository");
   assert(await page.locator(".proof-strip > div").count() === 4, "Four proof points");
   await page.locator(".start-section").getByRole("button", { name: "Copy the install command" }).click();
   assert(await clipboard() === installCommand, "Closing clipboard"); clipboardChecks++;
@@ -52,7 +52,7 @@ async function checkBrowser(page) {
   // Three ways to start the install, what it does, and what follows.
   const ways = page.locator(".way-tabs").getByRole("tab");
   assert(await ways.count() === 3, "Three ways to start the install");
-  const expectedWays = { "One line": installCommand, "Read it first": "curl -fsSL https://hivemagnus.com/install.sh -o install.sh\nless install.sh\nbash install.sh", "From a clone": "git clone https://github.com/ChefTaco/hive.git && cd hive && ./hive.sh --release latest" };
+  const expectedWays = { "One line": installCommand, "Read it first": "curl -fsSL https://hivemagnus.com/install.sh -o install.sh\nless install.sh\nbash install.sh", "From a clone": "git clone https://github.com/HiveMagnus/Hive.git hive && cd hive && ./hive.sh --release latest" };
   for (const [name, code] of Object.entries(expectedWays)) {
     await ways.filter({ hasText: name }).click();
     assert(await page.locator("#way-code").textContent() === code, `${name} commands`);

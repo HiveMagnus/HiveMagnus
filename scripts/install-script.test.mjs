@@ -13,8 +13,9 @@ import { fileURLToPath } from "node:url";
 
 const script = fileURLToPath(new URL("../public/install.sh", import.meta.url));
 const source = readFileSync(script, "utf8");
-const repository = "https://github.com/ChefTaco/hive.git";
-const index = "https://api.github.com/repos/ChefTaco/hive/releases/latest";
+const repository = "https://github.com/HiveMagnus/Hive.git";
+const legacyRepository = "https://github.com/ChefTaco/hive.git";
+const index = "https://api.github.com/repos/HiveMagnus/Hive/releases/latest";
 const realGit = execFileSync("bash", ["-c", "command -v git"], { encoding: "utf8" }).trim();
 const sha256 = value => createHash("sha256").update(value).digest("hex");
 const sh = (command, args, options = {}) => execFileSync(command, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], ...options });
@@ -118,7 +119,12 @@ test("the script parses and runs only from its last line", () => {
 
 test("it names only the Hive repository, its release index and the site", () => {
   const urls = [...source.matchAll(/https?:\/\/[^\s"')]+/g)].map(match => match[0].replace(/\.$/, ""));
-  for (const url of urls) assert.match(url, /^https:\/\/(github\.com\/ChefTaco\/(hive\.git|HiveMagnus\/blob\/main\/public\/install\.sh)|api\.github\.com\/repos\/ChefTaco\/hive\/releases\/latest|hivemagnus\.com\/(install\.sh|guides\/hive\.md))$/, url);
+  const expected = new Set([
+    repository, legacyRepository, index,
+    "https://github.com/HiveMagnus/HiveMagnus/blob/main/public/install.sh",
+    "https://hivemagnus.com/install.sh", "https://hivemagnus.com/guides/hive.md",
+  ]);
+  assert.deepEqual(new Set(urls), expected);
 });
 
 test("it pins one publisher key and takes it from nowhere else", () => {
@@ -160,9 +166,18 @@ test("a named release is the one fetched, without asking the release index", t =
   assert.equal(box.lookups(), "");
 });
 
+test("a latest request passes the verified version to the signed controller", t => {
+  const box = sandbox(t);
+  const result = box.run(["plan", "--release", "latest"]);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /^launcher:plan --release 3\.0\.1$/m);
+  assert.equal(box.lookups().trim().split("\n").length, 1);
+});
+
 test("a second run reuses the verified checkout instead of cloning again", t => {
   const box = sandbox(t);
   assert.equal(box.run(["plan"]).status, 0);
+  sh(realGit, ["-C", join(box.releases, "3.0.1"), "remote", "set-url", "origin", legacyRepository]);
   const again = box.run(["status"]);
   assert.equal(again.status, 0, again.stderr);
   assert.match(again.stdout, /^launcher:status$/m);

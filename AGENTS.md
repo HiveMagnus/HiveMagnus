@@ -85,7 +85,7 @@ Activate the hooks once per clone with `git config core.hooksPath .githooks` aft
   run live and what has fixture coverage only, and that it starts off.
 - `public/install.sh` stays a thin bootstrap: it may ask GitHub's release index for the newest
   published Hive release, clone that release tag (or the one named with `--release X.Y.Z`) from
-  `https://github.com/ChefTaco/hive.git`, ask before installing git, and start that release's
+  `https://github.com/HiveMagnus/Hive.git`, ask before installing git, and start that release's
   `hive.sh`. Before it runs anything from the checkout it must verify it: the publisher key
   whose SHA-256 it pins (or a key reached from it through rotation statements each signed by the
   key they retire) signed the release manifest, and the manifest pins exactly the checkout's

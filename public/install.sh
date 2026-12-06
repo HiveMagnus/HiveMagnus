@@ -8,7 +8,7 @@
 #
 #   1. finds the release to start from: the one you name with --release X.Y.Z, otherwise the
 #      newest published release;
-#   2. clones that release tag of https://github.com/ChefTaco/hive.git into the directory the Hive
+#   2. clones that release tag of https://github.com/HiveMagnus/Hive.git into the directory the Hive
 #      launcher keeps its releases in (~/.local/share/hive/releases/X.Y.Z, or under
 #      HIVE_LAUNCHER_DIR), or reuses the checkout already there;
 #   3. verifies it before running anything from it: the publisher key pinned below (or a key that
@@ -22,19 +22,21 @@
 #
 # The one thing this script may install is git, with apt, and only after asking. It also needs
 # curl, openssl and sha256sum, which it never installs.
-# Source: https://github.com/ChefTaco/HiveMagnus/blob/main/public/install.sh
+# Source: https://github.com/HiveMagnus/HiveMagnus/blob/main/public/install.sh
 set -Eeuo pipefail
 umask 077
 
 # Everything runs from main, called on the last line, so a download that stops early runs nothing.
 main() {
-  local repository=https://github.com/ChefTaco/hive.git
-  local index=https://api.github.com/repos/ChefTaco/hive/releases/latest
+  local repository=https://github.com/HiveMagnus/Hive.git
+  local legacy_repository=https://github.com/ChefTaco/hive.git
+  local index=https://api.github.com/repos/HiveMagnus/Hive/releases/latest
   local guide=https://hivemagnus.com/guides/hive.md
   # SHA-256 of the Hive publisher's public key (DER). Releases are signed with it offline.
   local publisher=c0d0665a70969f37c8f1cffbdcf8e54df13626f8dbd4b5759a7c44843d86d1b2
-  local base directory version='' previous='' argument terminal=false answer architecture tool tag staging='' work=''
-  local -a sudo=()
+  local base directory version='' previous='' argument terminal=false answer architecture tool tag staging='' work='' origin
+  local release_position=-1 position
+  local -a sudo=() arguments
 
   say() { printf 'Hive: %s\n' "$*" >&2; }
   die() { say "$*"; exit 1; }
@@ -58,8 +60,14 @@ main() {
     die "guided setup asks questions and needs a terminal. Run this from an interactive shell, or see $guide for an unattended install"
   fi
   # An exact --release is the release to start from; anything else starts from the newest one.
-  for argument in "$@"; do
-    if [[ "$previous" == --release && "$argument" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then version=$argument; fi
+  arguments=("$@")
+  for position in "${!arguments[@]}"; do
+    argument=${arguments[position]}
+    [[ "$argument" != -- ]] || break
+    if [[ "$previous" == --release ]]; then
+      if [[ "$argument" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then version=$argument; fi
+      if [[ "$argument" == latest ]]; then release_position=$position; fi
+    fi
     previous=$argument
   done
 
@@ -113,7 +121,8 @@ main() {
   local file head commit status current target found statement first next digest expected body definition
   local -a files=()
   [[ -d "$directory" && ! -L "$directory" && -O "$directory" && -d "$directory/.git" && ! -L "$directory/.git" ]] || die "$directory is not a release checkout of this account. $refusal"
-  [[ "$(git -C "$directory" remote get-url origin 2>/dev/null)" == "$repository" ]] || die "$directory was not cloned from $repository. $refusal"
+  origin=$(git -C "$directory" remote get-url origin 2>/dev/null) || origin=''
+  [[ "$origin" == "$repository" || "$origin" == "$legacy_repository" ]] || die "$directory was not cloned from $repository. $refusal"
   head=$(git -C "$directory" rev-parse HEAD 2>/dev/null) && commit=$(git -C "$directory" rev-parse "refs/tags/v$version^{commit}" 2>/dev/null) && [[ "$head" == "$commit" ]] ||
     die "$directory is not at the tag of release $version. $refusal"
   status=$(git -c core.hooksPath=/dev/null -C "$directory" status --porcelain --untracked-files=all 2>/dev/null) || die "cannot read the state of $directory. $refusal"
@@ -180,9 +189,12 @@ main() {
   [[ "$digest" == "$expected" ]] || die "the controller in $directory is not the one release $version signed. $refusal"
   rm -rf -- "$work"; work=''
 
-  say "verified release $version; starting $directory/hive.sh $*"
+  # Use the version just verified. Older signed controllers otherwise resolve latest again
+  # through the former repository and reject a checkout created with the canonical origin.
+  if ((release_position >= 0)); then arguments[release_position]=$version; fi
+  say "verified release $version; starting $directory/hive.sh ${arguments[*]}"
   # The working directory stays yours: hive.sh resolves relative paths, such as --config, from it.
-  exec bash "$directory/hive.sh" "$@"
+  exec bash "$directory/hive.sh" "${arguments[@]}"
 }
 
 main "$@"; exit

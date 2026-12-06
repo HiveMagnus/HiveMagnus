@@ -7,7 +7,7 @@
 // trust/publisher.pub at that tag, verifies the Ed25519 signature with OpenSSL, and records the
 // pinned versions and image digests. The Ardent version a release stages comes from the Magnus host
 // agent's npm-shrinkwrap.json at the agent's tag. Publication dates come from the GitHub releases of
-// ChefTaco/hive; a tag without a published release is recorded with "published": null.
+// HiveMagnus/Hive; a tag without a published release is recorded with "published": null.
 // `--current` is the release the guides are reviewed against; never set it to an unpublished tag.
 // Each release links its section of UPGRADING.md at the --current tag ("Suite X.Y.Z: ..." or, for
 // older releases, "Suite X.Y: ..."). Hand-written notes, upgradeRules and pathRules are kept.
@@ -37,7 +37,7 @@ const tags = gitText(args.hive, "tag", "-l", "v3.*").split("\n").filter(tag => /
   .filter(version => compare(version, current) <= 0).sort(compare);
 if (!tags.includes(current)) throw new Error(`Hive checkout has no tag v${current}; fetch its tags first.`);
 
-const response = await fetch("https://api.github.com/repos/ChefTaco/hive/releases?per_page=100", { headers: { accept: "application/vnd.github+json", "user-agent": "hivemagnus-site-sync" } });
+const response = await fetch("https://api.github.com/repos/HiveMagnus/Hive/releases?per_page=100", { headers: { accept: "application/vnd.github+json", "user-agent": "hivemagnus-site-sync" } });
 if (!response.ok) throw new Error(`GitHub API ${response.status} listing Hive releases`);
 const published = new Map((await response.json()).filter(release => !release.draft && !release.prerelease).map(release => [release.tag_name, release.published_at.slice(0, 10)]));
 if (!published.has(`v${current}`)) throw new Error(`v${current} is not a published Hive release.`);

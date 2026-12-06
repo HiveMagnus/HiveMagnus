@@ -49,7 +49,7 @@ export const demos: Record<DemoId, Demo> = {
         title: "Read the evidence",
         text: "In the Cognitive Lab, refresh the evidence to inspect predictions, answers, source references, model identity and usage, or page through the same immutable events from the CLI with the study's task ID.",
         code: "ardent --profile lab lucent evidence TASK_ID",
-        note: 'A candidate strategy is promoted only if it beats both comparators on held-out packets with no added regression losses. <a href="https://github.com/ChefTaco/Lucent/blob/v0.3.2/ACCEPTANCE.md" target="_blank" rel="noopener noreferrer">The acceptance ledger</a> lists what has run live and what has fixture coverage only.',
+        note: 'A candidate strategy is promoted only if it beats both comparators on held-out packets with no added regression losses. <a href="https://github.com/HiveMagnus/Lucent/blob/v0.3.2/ACCEPTANCE.md" target="_blank" rel="noopener noreferrer">The acceptance ledger</a> lists what has run live and what has fixture coverage only.',
       },
     ],
     guide: "/guides/lucent.md",
@@ -83,7 +83,7 @@ export const demos: Record<DemoId, Demo> = {
       {
         title: "Get the launcher",
         text: "Clone Hive. Its launcher selects the requested release and runs the matching tagged controller, which verifies the signed manifest and its controller source digest.",
-        code: "git clone https://github.com/ChefTaco/hive.git && cd hive",
+        code: "git clone https://github.com/HiveMagnus/Hive.git hive && cd hive",
         note: `Each <a href="${HIVE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">published release</a> attaches its manifest, signature and publisher key. To install from downloaded copies, first check that the key's SHA-256 fingerprint is <code>c0d0665a70969f37c8f1cffbdcf8e54df13626f8dbd4b5759a7c44843d86d1b2</code>, as in the release notes.`,
       },
       {
@@ -150,7 +150,7 @@ export const demos: Record<DemoId, Demo> = {
         note: "Node registration and TLS configuration are host-specific. Follow the complete guide before enabling a remote agent.",
       },
     ],
-    guide: "https://github.com/ChefTaco/magnus#quick-start-standalone",
+    guide: "https://github.com/HiveMagnus/Magnus#quick-start-standalone",
     guideLabel: "Magnus installation guide",
   },
   cindertrace: {
@@ -164,7 +164,7 @@ export const demos: Record<DemoId, Demo> = {
       {
         title: "Get the reviewed release",
         text: "Clone the public repository at the current release into a new directory. Use a fresh environment for this walkthrough.",
-        code: `git clone --branch v${pin("cindertrace")} https://github.com/ChefTaco/cindertrace.git\ncd cindertrace\nnpm ci`,
+        code: `git clone --branch v${pin("cindertrace")} https://github.com/HiveMagnus/Cindertrace.git cindertrace\ncd cindertrace\nnpm ci`,
         note: "Use the repository’s release notes when choosing a version. There is no npm installer for Cindertrace.",
       },
       {
@@ -181,7 +181,7 @@ export const demos: Record<DemoId, Demo> = {
         note: "Source adapters start disabled. Configure sources before starting the optional collector. For later releases, use the dedicated upgrade command and recovery runbook linked in the guide.",
       },
     ],
-    guide: "https://github.com/ChefTaco/cindertrace#install",
+    guide: "https://github.com/HiveMagnus/Cindertrace#install",
     guideLabel: "Cindertrace installation guide",
   },
   chattermost: {
@@ -200,7 +200,7 @@ export const demos: Record<DemoId, Demo> = {
       {
         title: "Get the release",
         text: "Download the pinned release and its checksum file into a new temporary directory. Keep the following steps in the same terminal.",
-        code: `VERSION=${pin("chattermost")}\n` + 'DOWNLOAD_DIR="$(mktemp -d)"\ncd "$DOWNLOAD_DIR"\ncurl -fLO "https://github.com/ChefTaco/ChatterMost/releases/download/v$VERSION/chattermost-$VERSION.tar.gz" &&\n  curl -fLO "https://github.com/ChefTaco/ChatterMost/releases/download/v$VERSION/SHA256SUMS"',
+        code: `VERSION=${pin("chattermost")}\n` + 'DOWNLOAD_DIR="$(mktemp -d)"\ncd "$DOWNLOAD_DIR"\ncurl -fLO "https://github.com/HiveMagnus/ChatterMost/releases/download/v$VERSION/chattermost-$VERSION.tar.gz" &&\n  curl -fLO "https://github.com/HiveMagnus/ChatterMost/releases/download/v$VERSION/SHA256SUMS"',
       },
       {
         title: "Verify before setup",
@@ -216,7 +216,7 @@ export const demos: Record<DemoId, Demo> = {
       },
     ],
     guide:
-      "https://github.com/ChefTaco/ChatterMost/blob/main/docs/containers.md#install-a-release",
+      "https://github.com/HiveMagnus/ChatterMost/blob/main/docs/containers.md#install-a-release",
     guideLabel: "ChatterMost container guide",
   },
   ardent: {
