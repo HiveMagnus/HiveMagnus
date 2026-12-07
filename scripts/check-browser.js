@@ -209,6 +209,19 @@ async function checkBrowser(page) {
   const metadata = JSON.parse(await page.locator("#project-metadata").textContent());
   assert(metadata["@graph"].filter(item => item["@type"] === "SoftwareSourceCode").length === 17, "Seventeen source metadata entries: fourteen products plus HiveCommon, canvas-word and Proser");
   assert(await page.locator('link[rel="describedby"][href="/llms.txt"]').count(), "Agent discovery metadata");
+  const deploymentNotes = page.locator("main > #deployment-notes:last-child");
+  const homepage = await page.request.get(new URL("/", page.url()).href);
+  assert(homepage.ok(), "Static homepage response");
+  const homepageHtml = await homepage.text();
+  for (const [heading, href] of [
+    ["Chainguard Wolfi containers", "https://www.chainguard.dev/supply-chain-security-101/wolfi-overview"],
+    ["Hermes Agent deployments", "https://hermesagent.com/"],
+  ]) {
+    const section = deploymentNotes.getByRole("region", { name: heading, exact: true });
+    assert(await section.isVisible(), `${heading} at the bottom of the main page`);
+    assert(await section.getByRole("link").getAttribute("href") === href, `${heading} official link`);
+    assert(homepageHtml.includes(`>${heading}</h2>`) && homepageHtml.includes(`href="${href}"`), `${heading} and link in static HTML`);
+  }
   assert(await page.locator('.ecosystem-links a').evaluateAll(links => links.map(link => link.href)).then(hasEcosystemLinks), "GitHub and npm footer links");
   const deceptiveFooterLinks = await page.locator('.ecosystem-links a').evaluateAll(links => links.map(link => { const url = new URL(link.href); return `https://example.com/?redirect=${encodeURIComponent(url.href)}`; }));
   assert(!hasEcosystemLinks(deceptiveFooterLinks), "Footer destinations require exact URL membership");

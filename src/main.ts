@@ -186,6 +186,9 @@ app.innerHTML = `
   <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 `;
 
+// Keep deployment information in the static HTML so it is available without JavaScript.
+requiredElement("#main", HTMLElement, app).append(requiredElement("#deployment-notes", HTMLDivElement));
+
 // Architecture: the diagram and the stacked map both carry .atlas-node; either selects a product.
 function renderAtlas() {
   const p = projects[activeProject];
