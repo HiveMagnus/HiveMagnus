@@ -12,6 +12,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { codeBlocks, headingAnchors, markdownLinks } from "./lib/markdown.mjs";
+import { installerKinds, renderInstaller } from "./lib/installers.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const dist = join(root, "dist");
@@ -97,6 +98,10 @@ for (const path of files.filter(path => path.endsWith(".html"))) {
 // Generated output.
 for (const path of docs) if (/\{\{hm\./.test(read(path))) fail(`${path} still contains a {{hm.*}} version token`);
 for (const path of ["compatibility.md", "llms-full.txt"]) if (!files.includes(path)) fail(`${path} was not generated`);
+for (const [path, kind] of Object.entries(installerKinds)) {
+  const template = readFileSync(join(root, "public", "install.sh"), "utf8");
+  if (!files.includes(path) || read(path) !== renderInstaller(template, kind)) fail(`${path} does not match the installer template`);
+}
 if (files.includes("llms-full.txt")) {
   const full = read("llms-full.txt");
   for (const path of ["index.md", ...guides.map(name => `guides/${name}`)]) {

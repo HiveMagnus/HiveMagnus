@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { defineConfig } from "vite";
 import { compatibilityMarkdown, llmsFull } from "./scripts/lib/generate.mjs";
+import { installerKinds, renderInstaller } from "./scripts/lib/installers.mjs";
 import { ensureHistory, hasTokens, homepageVersions, lastCommitDate, loadVersions, origin, renderTokens, root, versionsFile } from "./scripts/lib/site-data.mjs";
 
 const virtualId = "virtual:hm-versions";
@@ -58,6 +59,16 @@ function siteData() {
       // Serve the docs as the build writes them: tokens filled and generated files present.
       server.middlewares.use((req, res, next) => {
         const path = decodeURIComponent((req.url ?? "").split("?")[0]).replace(/^\/+/, "");
+        if (Object.hasOwn(installerKinds, path)) {
+          try {
+            const template = readFileSync(join(config.publicDir, "install.sh"), "utf8");
+            res.setHeader("Content-Type", "text/plain; charset=utf-8");
+            res.end(renderInstaller(template, installerKinds[path]));
+          } catch (error) {
+            next(error);
+          }
+          return;
+        }
         const file = join(config.publicDir, path);
         const isGenerated = path in generated || path === "llms-full.txt";
         if (!isGenerated && !(isDoc(path) && existsSync(file))) return next();
@@ -79,6 +90,8 @@ function siteData() {
     },
     writeBundle() {
       const outDir = config.build.outDir;
+      const installer = readFileSync(join(config.publicDir, "install.sh"), "utf8");
+      for (const [path, kind] of Object.entries(installerKinds)) writeFileSync(join(outDir, path), renderInstaller(installer, kind));
       const data = loadVersions();
       const walk = dir => readdirSync(join(outDir, dir), { withFileTypes: true }).flatMap(entry => {
         const path = dir ? `${dir}/${entry.name}` : entry.name;
