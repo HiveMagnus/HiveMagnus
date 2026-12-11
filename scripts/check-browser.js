@@ -11,8 +11,8 @@ async function checkBrowser(page) {
   await page.addInitScript({ path: "node_modules/axe-core/axe.min.js" });
   await page.goto(new URL("/", page.url()).href);
   await page.locator(".atlas-node").first().waitFor({ state: "attached" });
-  // The fourteen products, in the order of the four layers.
-  const products = { hive: "Hive", hivexui: "HiveXUI", oathweave: "Oathweave", emberpath: "Emberpath", hivemem: "HiveMem", hiveskills: "HiveSkills", emberfold: "Emberfold", ardent: "Ardent", lucent: "Lucent", ardentstudio: "Ardent Project Studio", magnus: "Magnus", embermend: "Embermend", cindertrace: "Cindertrace", chattermost: "ChatterMost" };
+  // The fourteen products: the two on both kinds of server, then the Ops server's, then the Agent servers'.
+  const products = { hive: "Hive", hivexui: "HiveXUI", oathweave: "Oathweave", magnus: "Magnus", cindertrace: "Cindertrace", embermend: "Embermend", ardentstudio: "Ardent Project Studio", emberpath: "Emberpath", hivemem: "HiveMem", hiveskills: "HiveSkills", emberfold: "Emberfold", chattermost: "ChatterMost", ardent: "Ardent", lucent: "Lucent" };
   const ids = Object.keys(products);
   const walkthroughs = page.locator(".demo-tabs");
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
@@ -23,8 +23,11 @@ async function checkBrowser(page) {
   for (const href of await page.locator(".main-nav a").evaluateAll(links => links.map(link => link.getAttribute("href")))) assert(href && await page.locator(href).count() === 1, `Navigation target ${href}`);
   assert(await page.locator("h1").textContent().then(t => t.includes("open source stack") && t.includes("you run yourself")), "Headline");
 
-  // The install command is in the hero, and the script it names is served.
-  const installCommand = "curl -fsSL https://hivemagnus.com/install.sh | bash";
+  // The two deployments are in the hero, each with its install command, and the scripts they name are served.
+  const kinds = {
+    ops: { name: "Ops server", command: "curl -fsSL https://hivemagnus.com/install-ops.sh | bash", script: "/install-ops.sh" },
+    agents: { name: "Agent server", command: "curl -fsSL https://hivemagnus.com/install-agents.sh | bash", script: "/install-agents.sh" },
+  };
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   const startChoices = page.getByRole("navigation", { name: "Choose how to start" });
   await startChoices.getByRole("link", { name: "Build your first agent" }).click();
@@ -34,39 +37,51 @@ async function checkBrowser(page) {
   assert((await page.evaluate(() => navigator.clipboard.readText())).includes("local.mjs demo"), "Starter copies runnable commands");
   clipboardChecks++;
   await page.evaluate(() => window.scrollTo(0, 0));
-  const heroBox = page.locator(".hero .command");
-  assert(await heroBox.locator("code").textContent() === installCommand, "Hero install command");
-  assert(await heroBox.evaluate(el => { const r = el.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), "The install command is visible without scrolling at 1440 by 1000");
-  await heroBox.getByRole("button", { name: "Copy the install command" }).click();
-  assert(await clipboard() === installCommand, "Hero clipboard"); clipboardChecks++;
-  const script = await page.request.get(new URL("/install.sh", page.url()).href);
-  const scriptText = await script.text();
-  assert(script.ok() && scriptText.startsWith("#!/usr/bin/env bash\n") && scriptText.trimEnd().endsWith('main "$@"; exit') && scriptText.includes("https://github.com/HiveMagnus/Hive.git"), "install.sh is served whole and names the Hive repository");
+  assert(await page.locator(".hero .deploy-card").count() === 2, "The hero shows the two deployments");
+  for (const [kind, { name, command, script: path }] of Object.entries(kinds)) {
+    const card = page.locator(`.hero .deploy-${kind}`);
+    assert(await card.locator("h2").textContent() === name, `${name} card`);
+    const box = card.locator(".command");
+    assert(await box.locator("code").textContent() === command, `${name} install command in the hero`);
+    assert(await box.evaluate(el => { const r = el.getBoundingClientRect(); return r.top > 0 && r.bottom < innerHeight; }), `The ${name} install command is visible without scrolling at 1440 by 1000`);
+    await box.getByRole("button", { name: `Copy the ${name} install command` }).click();
+    assert(await clipboard() === command, `${name} hero clipboard`); clipboardChecks++;
+    await card.getByRole("link", { name: `What the ${name} installer does` }).click();
+    assert(new URL(page.url()).hash === `#install-${kind}`, `${name} card links to its installer`);
+    const script = await page.request.get(new URL(path, page.url()).href);
+    const scriptText = await script.text();
+    assert(script.ok() && scriptText.startsWith("#!/usr/bin/env bash\n") && scriptText.trimEnd().endsWith('main "$@"; exit') && scriptText.includes("https://github.com/HiveMagnus/Hive.git") && scriptText.includes(`local install_kind='${kind}'`), `${path} is served whole, names the Hive repository and installs its kind`);
+    await page.locator(".start-section").getByRole("button", { name: `Copy the ${name} install command` }).click();
+    assert(await clipboard() === command, `${name} closing clipboard`); clipboardChecks++;
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   assert(await page.locator(".proof-strip > div").count() === 4, "Four proof points");
-  await page.locator(".start-section").getByRole("button", { name: "Copy the install command" }).click();
-  assert(await clipboard() === installCommand, "Closing clipboard"); clipboardChecks++;
 
   assert(await page.locator(".use-case").count() === 8, "Eight outcomes");
   for (const href of await page.locator(".use-case-uses a").evaluateAll(links => links.map(link => link.getAttribute("href")))) assert(href && await page.locator(href).count() === 1, `Use case link ${href}`);
 
-  // Three ways to start the install, what it does, and what follows.
-  const ways = page.locator(".way-tabs").getByRole("tab");
-  assert(await ways.count() === 3, "Three ways to start the install");
-  const expectedWays = { "One line": installCommand, "Read it first": "curl -fsSL https://hivemagnus.com/install.sh -o install.sh\nless install.sh\nbash install.sh", "From a clone": "git clone https://github.com/HiveMagnus/Hive.git hive && cd hive && ./hive.sh --release latest" };
-  for (const [name, code] of Object.entries(expectedWays)) {
-    await ways.filter({ hasText: name }).click();
-    assert(await page.locator("#way-code").textContent() === code, `${name} commands`);
-    assert(await page.locator("#way-panel").getAttribute("aria-labelledby") === await ways.filter({ hasText: name }).getAttribute("id"), `${name} labels the panel`);
-    await page.getByRole("button", { name: "Copy these install commands" }).click();
-    assert(await clipboard() === code, `${name} clipboard`); clipboardChecks++;
+  // Each installer: three ways to start it, what it does, and what follows both.
+  for (const [kind, { name, command }] of Object.entries(kinds)) {
+    const block = page.locator(`#install-${kind}`);
+    const ways = block.locator(".way-tabs").getByRole("tab");
+    assert(await ways.count() === 3, `Three ways to start the ${name} install`);
+    const expectedWays = { "One line": command, "Read it first": `curl -fsSL https://hivemagnus.com/install-${kind}.sh -o install-${kind}.sh\nless install-${kind}.sh\nbash install-${kind}.sh`, "From a clone": `git clone https://github.com/HiveMagnus/Hive.git hive && cd hive && ./hive.sh install --kind ${kind} --release latest` };
+    for (const [label, code] of Object.entries(expectedWays)) {
+      await ways.filter({ hasText: label }).click();
+      assert(await block.locator(".way-code").textContent() === code, `${name}: ${label} commands`);
+      assert(await block.locator(".way-panel").getAttribute("aria-labelledby") === await ways.filter({ hasText: label }).getAttribute("id"), `${name}: ${label} labels the panel`);
+      await block.getByRole("button", { name: `Copy these ${name} install commands` }).click();
+      assert(await clipboard() === code, `${name}: ${label} clipboard`); clipboardChecks++;
+    }
+    await ways.last().focus();
+    await page.keyboard.press("ArrowRight");
+    assert(await ways.first().getAttribute("aria-selected") === "true" && await ways.first().evaluate(el => el === document.activeElement), `${name} install tabs wrap with the arrow keys`);
+    assert(await block.locator(".install-steps li").count() === 4, `Four ${name} install steps`);
   }
-  await ways.last().focus();
-  await page.keyboard.press("ArrowRight");
-  assert(await ways.first().getAttribute("aria-selected") === "true" && await ways.first().evaluate(el => el === document.activeElement), "Install tabs wrap with the arrow keys");
-  assert(await page.locator(".install-steps li").count() === 4, "Four install steps");
-  assert(await page.locator(".install-section").textContent().then(t => t.includes("full") && t.includes("Docker Engine") && t.includes("TLS certificate") && t.includes("asks before installing")), "Profile, prerequisites and consent are explained");
+  assert(await page.locator(".install-section").textContent().then(t => t.includes("Docker Engine") && t.includes("TLS certificate") && t.includes("join token") && t.includes("only when you agree") && t.includes("fingerprint")), "Prerequisites, consent, joining and approval are explained");
   assert(await page.locator(".after-install li").count() === 3, "Three steps after the install");
-  assert(await page.locator(".after-install").textContent().then(t => t.includes("admin-access setup") && t.includes("ardent setup") && t.includes("IAM Administrator")), "After-install names the documented commands");
+  assert(await page.locator(".after-install").textContent().then(t => t.includes("admin-access setup") && t.includes("Access")), "After-install names the documented commands");
+  assert(await page.locator("#install-3x").textContent().then(t => t.includes("3.25.9") && t.includes("Split migration guide")), "Hive 3 installations are pointed to the split migration");
   assert(await page.locator(".platforms").textContent().then(t => /Linux/.test(t) && /macOS.*coming/.test(t) && /Windows.*coming/.test(t)), "Platform availability");
   assert(await page.locator(".dev-pieces li").count() === 8, "Eight developer building blocks, including HiveCommon and canvas-word");
   assert(await page.locator(".build-section").textContent().then(t => t.includes("@hivemagnus/ardent") && t.includes("custom")), "Developer section names packages and the custom profile");
@@ -87,7 +102,7 @@ async function checkBrowser(page) {
   await page.locator('.atlas-diagram .atlas-node[data-project="magnus"]').focus();
   await page.keyboard.press(" ");
   assert(await page.locator("#atlas-detail h3").textContent() === "Magnus", "Diagram nodes answer the space bar");
-  assert(await page.locator(".atlas-diagram svg.dg").textContent().then(t => t.includes("HTTPS INGRESS") && t.includes("YOUR FLEET HOSTS") && t.includes("OUTSIDE HIVE") && t.includes("Hive Registry")), "Diagram names the ingress, the fleet and external inference");
+  assert(await page.locator(".atlas-diagram svg.dg").textContent().then(t => t.includes("HIVE:MAGNUS OPS") && t.includes("HIVE:MAGNUS AGENTS") && t.includes("3 CALLS BACK") && t.includes("AGENT PROFILES") && t.includes("OUTSIDE HIVE") && t.includes("Hive Registry")), "Diagram names both servers, the calls between them, the agent profiles and external inference");
 
   const dialog = page.getByRole("dialog", { name: /Get your host ready/ });
   const setupButton = page.locator(".tailscale-recommendation [data-open-tailscale]");
@@ -118,8 +133,8 @@ async function checkBrowser(page) {
   await page.mouse.click(2, 2);
   assert(!await dialog.isVisible(), "Backdrop closes modal");
 
-  // Every product has its own section, in four layers.
-  assert(await page.locator(".layer-head").count() === 4, "Four layers");
+  // Every product has its own section: on both servers, on the Ops server, on the Agent servers.
+  assert(JSON.stringify(await page.locator(".layer-head").evaluateAll(heads => heads.map(head => head.id))) === JSON.stringify(["layer-both", "layer-ops", "layer-agents"]), "Products grouped by server");
   assert(JSON.stringify(await page.locator(".product-section").evaluateAll(sections => sections.map(section => section.id.replace("interface-", "")))) === JSON.stringify(ids), "Products in layer order");
   for (const [id, name] of Object.entries(products)) {
     const panel = page.locator(`#interface-${id}`);
@@ -266,7 +281,7 @@ async function checkBrowser(page) {
     }
     const tinyText = await page.evaluate(() => [...document.querySelectorAll("body *")].filter(el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(el).fontSize) < 11).map(el => el.getAttribute("class") || el.tagName));
     assert(!tinyText.length, `Text below 11px at ${width}px: ${tinyText}`);
-    assert(await page.locator(".hero .command").evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth), `The hero command fits at ${width}px`);
+    for (const box of await page.locator(".hero .command").all()) assert(await box.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth), `The hero commands fit at ${width}px`);
   }
   assert(await page.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior) === "auto", "Reduced motion");
   assert(!errors.length, `Page errors: ${errors}`);
@@ -275,5 +290,5 @@ async function checkBrowser(page) {
   await walkthroughs.getByRole("tab", { name: "Hive", exact: true }).click();
   await page.locator('.atlas-diagram .atlas-node[data-project="hive"]').click();
   await page.goto(new URL("/", page.url()).href);
-  return { productSections: ids.length, atlasSelections: ids.length, walkthroughs: walkthroughNames.length, steps, clipboardChecks, installWays: 3, tailscaleModal: true, accessibilityAudits, accessibilityViolations: 0, agentGuides: 14, sourceCodeEntries: 17, viewportWidths: [1440, 1024, 768, 390, 320], pageErrors: errors.length, consoleErrors: consoleErrors.length };
+  return { productSections: ids.length, atlasSelections: ids.length, walkthroughs: walkthroughNames.length, steps, clipboardChecks, installWays: 6, tailscaleModal: true, accessibilityAudits, accessibilityViolations: 0, agentGuides: 14, sourceCodeEntries: 17, viewportWidths: [1440, 1024, 768, 390, 320], pageErrors: errors.length, consoleErrors: consoleErrors.length };
 }

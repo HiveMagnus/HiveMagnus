@@ -7,8 +7,8 @@ import "@fontsource/space-grotesk/latin-700.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "./style.css";
 import {
-  afterInstall, areas, developerPieces, installCommand, installSteps, installWays, isProjectId, layers, lucentModes,
-  projectOrder, projects, proofPoints, studioAreas, useCases, type Capture, type ProjectId,
+  afterInstall, areas, coming3x, deployments, developerPieces, isProjectId, layers, lucentModes,
+  projectOrder, projects, proofPoints, sharedLayer, studioAreas, useCases, type Capture, type Deployment, type Layer, type ProjectId,
 } from "./content";
 import { architecture } from "./diagram";
 import { icon } from "./icons";
@@ -28,14 +28,44 @@ function requiredElement<T extends Element>(selector: string, constructor: new (
 let activeProject: ProjectId = "hive";
 let activeDemo: DemoId = "hive";
 let activeStep = 0;
-let activeWay = 0;
+const activeWay: Record<Deployment["id"], number> = { ops: 0, agents: 0 };
 
 const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("Missing app root");
 
 const brand = `<span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span><span></span></span><span>Hive<span class="brand-colon">:</span>Magnus</span>`;
-const commandBox = (label: string, modifier = "") =>
-  `<div class="command${modifier}"><span class="command-prompt" aria-hidden="true">$</span><pre tabindex="0" aria-label="${label}"><code>${escapeHtml(installCommand)}</code></pre><button type="button" data-copy-text="${escapeHtml(installCommand)}" aria-label="Copy the install command">${icon("copy")}<span>Copy</span></button></div>`;
+const commandBox = (d: Deployment, label: string, modifier = "") =>
+  `<div class="command${modifier}"><span class="command-prompt" aria-hidden="true">$</span><pre tabindex="0" aria-label="${label}"><code>${escapeHtml(d.command)}</code></pre><button type="button" data-copy-text="${escapeHtml(d.command)}" aria-label="Copy the ${d.name} install command">${icon("copy")}<span>Copy</span></button></div>`;
+const [opsDeployment, agentsDeployment] = deployments;
+
+// The two deployments at a glance, under the hero title.
+const deploymentCard = (d: Deployment, i: number) => `<article class="deploy-card deploy-${d.id}" aria-labelledby="deploy-title-${d.id}">
+  <div class="deploy-top"><span class="deploy-step" aria-hidden="true">${i + 1}</span><span class="deploy-count">${d.count.toUpperCase()}</span><span class="deploy-ui">${d.ui}</span></div>
+  <h2 id="deploy-title-${d.id}">${d.name}</h2><p class="deploy-summary">${d.summary}</p>
+  ${commandBox(d, `${d.name} install command`)}
+  <ul class="deploy-runs">${d.runs.map(item => `<li>${icon("check")}${item}</li>`).join("")}</ul>
+  <p class="deploy-never">${d.never}</p>
+  <a class="text-link" href="#install-${d.id}">What the ${d.name} installer does ${icon("arrow")}</a>
+</article>`;
+
+// One installer: three ways to start it, and what it does.
+const installBlock = (d: Deployment, i: number) => `<div class="install-kind install-${d.id}" id="install-${d.id}">
+  <div class="install-kind-head"><span class="deploy-step" aria-hidden="true">${i + 1}</span><h3>${i === 0 ? "Install the Ops server" : "Join an Agent server"}</h3><p>${d.count} · ${d.ui}</p></div>
+  <div class="install-grid">
+    <div class="install-card">
+      <div class="way-tabs" role="tablist" aria-label="Ways to start the ${d.name} install">${d.ways.map((item, j) => `<button type="button" role="tab" id="way-${item.id}" aria-controls="way-panel-${d.id}" aria-selected="${j === 0}" tabindex="${j === 0 ? 0 : -1}" data-kind="${d.id}" data-way="${j}">${item.label}</button>`).join("")}</div>
+      <div class="way-panel" id="way-panel-${d.id}" role="tabpanel" aria-labelledby="way-${d.ways[0].id}">
+        <div class="command command-block"><pre tabindex="0" aria-label="${d.name} install commands"><code class="way-code"></code></pre><button type="button" class="way-copy" data-kind="${d.id}" aria-label="Copy these ${d.name} install commands">${icon("copy")}<span>Copy</span></button></div>
+        <p class="way-note"></p>
+      </div>
+      <p class="install-meta"><a href="${d.scriptUrl.replace("https://hivemagnus.com", "")}">Read ${d.scriptUrl.split("/").pop()}</a> · <a href="${HIVE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">Latest Hive release</a> · Guides reviewed for <a href="${HIVE_SUITE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">${HIVE_SUITE_VERSION}</a></p>
+    </div>
+    <ol class="install-steps" aria-label="What the ${d.name} installer does">${d.steps.map(step => `<li><h4>${step.title}</h4><p>${step.text}</p></li>`).join("")}</ol>
+  </div>
+</div>`;
+
+const layerBlock = (layer: Layer, number: string) => `<div class="layer-head layer-${layer.id}" id="layer-${layer.id}"><span class="layer-number" aria-hidden="true">${number}</span><div><h3>${layer.title}</h3><p>${layer.lede}</p></div></div>${layer.products.map(productSection).join("")}`;
+const jumpGroup = (layer: Layer, number: string) => `<div><a class="jump-layer" href="#layer-${layer.id}">${number} ${layer.title}</a>${layer.products.map(id => `<a href="#interface-${id}">${projects[id].name}</a>`).join("")}</div>`;
 const starterRevision = "a8767c6d5a5ec0dd5bdd6e34921059039452159c";
 const starterPath = "client/examples/upgrade-brief";
 const starterCommand = [
@@ -89,24 +119,25 @@ function productSection(id: ProjectId) {
   </article>`;
 }
 
-const way = installWays[activeWay] ?? installWays[0];
 app.innerHTML = `
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header"><div class="shell header-inner">
     <a class="brand" href="#top" aria-label="Hive:Magnus home">${brand}</a>
-    <nav class="main-nav" aria-label="Main navigation"><a href="#uses">Why</a><a href="#install">Install</a><a href="#atlas">Architecture</a><a href="#projects">Products</a><a href="#paths">Build</a><a href="#walkthroughs">Guides</a></nav>
+    <nav class="main-nav" aria-label="Main navigation"><a href="#deployments">Deployments</a><a href="#install">Install</a><a href="#atlas">Architecture</a><a href="#projects">Products</a><a href="#paths">Build</a><a href="#walkthroughs">Guides</a></nav>
     <a class="header-github" href="https://github.com/HiveMagnus" target="_blank" rel="noopener noreferrer">GitHub ${icon("external")}</a>
   </div></header>
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title"><div class="shell hero-inner">
       <p class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>OPEN SOURCE · APACHE-2.0 · SELF-HOSTED</p>
       <h1 id="hero-title">The open source stack for agents <em>you run yourself.</em></h1>
-      <p class="hero-lede">Build an agent on your own model, inspect the work it did, and bring it onto a fleet when you need one.</p>
+      <p class="hero-lede">Build an agent on your own model, inspect the work it did, and run your agents on servers kept apart from the identity and fleet control that govern them.</p>
       <nav class="hero-intents" aria-label="Choose how to start">
         <a href="#build-agent">Build your first agent ${icon("arrow")}</a><a href="#install">Install the suite</a>
       </nav>
-      <div class="hero-install">${commandBox("Install command")}
-        <p class="hero-install-note">Ubuntu or Debian on amd64 or arm64, or 64-bit Raspberry Pi OS on compatible boards. Guided setup asks before it installs anything.<span class="hero-install-links"><a href="#install">What the script does</a> · <a href="/install.sh">Read it first</a> · <a href="#paths">Use one piece instead</a></span></p>
+      <div class="deployments" id="deployments" role="group" aria-labelledby="deployments-title">
+        <p class="deployments-title" id="deployments-title"><strong>Two kinds of server.</strong> Install one Ops server for your team, then join as many Agent servers to it as you need.</p>
+        <div class="deploy-cards">${deployments.map(deploymentCard).join("")}</div>
+        <p class="hero-install-note">Ubuntu or Debian on amd64 or arm64, or 64-bit Raspberry Pi OS on compatible boards. Each installer asks before it installs anything. Both kinds can share one machine, but only separate machines isolate them.<span class="hero-install-links"><a href="#atlas">How the two connect</a> · <a href="#install-3x">Already running Hive 3</a> · <a href="#paths">Use one piece instead</a></span></p>
       </div>
       <figure class="hero-shot"><div class="capture-window">${windowBar("HiveXUI / Magnus")}<img src="/captures/fleet-overview.webp" alt="HiveXUI fleet overview with synthetic hosts, health gauges and recent commands" width="2880" height="1800" fetchpriority="high" /></div><figcaption>One browser UI for fleet, identity, models, memory, skills, security and chat. <span>Real HiveXUI capture · synthetic data</span></figcaption></figure>
     </div></section>
@@ -118,32 +149,23 @@ app.innerHTML = `
     </section>
 
     <section class="install-section" id="install" aria-labelledby="install-title"><div class="shell">
-      <div class="section-head"><div><span class="section-kicker">INSTALL</span><h2 id="install-title">One command.<br/><span>Then it asks before it acts.</span></h2></div><div class="platforms" role="group" aria-label="Installer platforms"><span class="platform-current">Linux</span><span>macOS <small>coming</small></span><span>Windows <small>coming</small></span></div></div>
-      <div class="install-grid">
-        <div class="install-card">
-          <div class="way-tabs" role="tablist" aria-label="Ways to start the install">${installWays.map((item, i) => `<button type="button" role="tab" id="way-${item.id}" aria-controls="way-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-way="${i}">${item.label}</button>`).join("")}</div>
-          <div class="way-panel" id="way-panel" role="tabpanel" aria-labelledby="way-${way.id}">
-            <div class="command command-block"><pre tabindex="0" aria-label="Install commands"><code id="way-code"></code></pre><button type="button" id="way-copy" aria-label="Copy these install commands">${icon("copy")}<span>Copy</span></button></div>
-            <p class="way-note" id="way-note"></p>
-          </div>
-          <p class="install-meta"><a href="${HIVE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">Latest Hive release</a> · Guides reviewed for <a href="${HIVE_SUITE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">${HIVE_SUITE_VERSION}</a> · <a href="/install.sh">Read install.sh</a></p>
-          <ul class="install-needs" aria-label="What the host needs"><li>Ubuntu 22.04 or 24.04, or Debian 12 or 13, on amd64 or arm64. This includes 64-bit Raspberry Pi OS based on Bookworm or Trixie.</li><li>2 CPUs, 4 GB of memory and 20 GB of disk for the full profile</li><li>sudo, and a DNS name with a TLS certificate for the browser address</li><li>Your own model endpoint. Inference stays external.</li></ul>
-        </div>
-        <ol class="install-steps" aria-label="What the install does">${installSteps.map(step => `<li><h3>${step.title}</h3><p>${step.text}</p></li>`).join("")}</ol>
-      </div>
+      <div class="section-head"><div><span class="section-kicker">INSTALL</span><h2 id="install-title">Two installers.<br/><span>The Ops server first, then each Agent server.</span></h2></div><div class="platforms" role="group" aria-label="Installer platforms"><span class="platform-current">Linux</span><span>macOS <small>coming</small></span><span>Windows <small>coming</small></span></div></div>
+      ${deployments.map(installBlock).join("")}
+      <ul class="install-needs" aria-label="What each server needs"><li>Ubuntu 22.04 or 24.04, or Debian 12 or 13, on amd64 or arm64. This includes 64-bit Raspberry Pi OS based on Bookworm or Trixie.</li><li>sudo on each server, and a DNS name with a TLS certificate for each server's own HTTPS address</li><li>For an Agent server: the tenant, the Ops address and public CA, and a join token from the Ops operator</li><li>Your own model endpoint. Inference stays external.</li></ul>
       <div class="tailscale-recommendation"><span class="recommendation-icon">${icon("signed")}</span><p><strong>Set up <a href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> first.</strong> Our recommended path to private access and an HTTPS certificate. Enable MagicDNS and HTTPS Certificates; guided setup can then request the certificate for you. <a href="/guides/hive.md#prerequisites">All prerequisites</a> · <a href="/guides/hive.md#install">Use your own certificate</a></p><button class="text-link" type="button" data-open-tailscale>Setup guide ${icon("arrow")}</button></div>
-      <div class="after-install"><h3>After it finishes</h3><ol>${afterInstall.map(step => `<li><h4>${step.title}</h4><p>${step.text}</p>${step.code ? `<code class="path-code">${step.code}</code>` : ""}</li>`).join("")}</ol><p class="after-links"><a class="text-link" href="#walkthroughs">Walk through each step ${icon("arrow")}</a><a class="text-link" href="/guides/hive.md">Hive guide ${icon("arrow")}</a></p></div>
+      <div class="after-install"><h3>After both are running</h3><ol>${afterInstall.map(step => `<li><h4>${step.title}</h4><p>${step.text}</p>${step.code ? `<code class="path-code">${step.code}</code>` : ""}</li>`).join("")}</ol><p class="after-links"><a class="text-link" href="https://github.com/HiveMagnus/Hive/blob/v4.0.1/deployment/OPS.md" target="_blank" rel="noopener noreferrer">Ops guide ${icon("external")}</a><a class="text-link" href="https://github.com/HiveMagnus/Hive/blob/v4.0.1/deployment/AGENT_SERVERS.md" target="_blank" rel="noopener noreferrer">Agent server guide ${icon("external")}</a><a class="text-link" href="/guides/hive.md">Hive guide ${icon("arrow")}</a></p></div>
+      <div class="response-note install-3x" id="install-3x"><h4>${coming3x.title}</h4><p>${coming3x.text}</p><a href="${coming3x.href}" target="_blank" rel="noopener noreferrer">Split migration guide ${icon("external")}</a></div>
     </div></section>
 
     <section class="atlas-section" id="atlas" aria-labelledby="atlas-title"><div class="shell">
-      <div class="section-head"><div><span class="section-kicker">HOW IT FITS TOGETHER</span><h2 id="atlas-title">One front door.<br/><span>Every product behind its own API.</span></h2></div><p>Hive installs the stack and Oathweave signs you in. After that, each product owns its data, its credentials and its API, and HiveXUI is only a client of them.</p></div>
+      <div class="section-head"><div><span class="section-kicker">HOW IT FITS TOGETHER</span><h2 id="atlas-title">The Ops server runs the fleet.<br/><span>Agent servers run the agents.</span></h2></div><p>The Ops server holds identity and fleet control, and calls into each Agent server. An Agent server calls back for three things only: sign-in, its own Registry record and its host agent's Magnus link. A break-in there cannot mint identity or command another server.</p></div>
       <div class="atlas-layout">${architecture()}<div class="atlas-detail" id="atlas-detail" aria-live="polite" aria-atomic="true"></div></div>
     </div></section>
 
     <section class="products-section shell" id="projects" aria-labelledby="projects-title"><span id="interfaces" class="anchor-alias" aria-hidden="true"></span>
-      <div class="section-head"><div><span class="section-kicker">THE STACK, PIECE BY PIECE</span><h2 id="projects-title">Fourteen products.<br/><span>Each with one job.</span></h2></div><p>Four layers, from the ground up. Screens are areas of HiveXUI, the one browser UI, captured with synthetic data. Each product says how to use it without the rest.</p></div>
-      <nav class="product-jump-links" aria-label="Explore products">${layers.map((layer, i) => `<div><a class="jump-layer" href="#layer-${layer.id}">0${i + 1} ${layer.title}</a>${layer.products.map(id => `<a href="#interface-${id}">${projects[id].name}</a>`).join("")}</div>`).join("")}</nav>
-      ${layers.map((layer, i) => `<div class="layer-head" id="layer-${layer.id}"><span class="layer-number" aria-hidden="true">0${i + 1}</span><div><h3>${layer.title}</h3><p>${layer.lede}</p></div></div>${layer.products.map(productSection).join("")}`).join("")}
+      <div class="section-head"><div><span class="section-kicker">THE STACK, PIECE BY PIECE</span><h2 id="projects-title">Fourteen products,<br/><span>by the server they run on.</span></h2></div><p>The installer and the UI run on both kinds of server; every other product belongs to one of them. Screens are areas of HiveXUI captured with synthetic data. Each product says how to use it without the rest.</p></div>
+      <nav class="product-jump-links" aria-label="Explore products">${jumpGroup(sharedLayer, "00")}${layers.map((layer, i) => jumpGroup(layer, `0${i + 1}`)).join("")}</nav>
+      ${layerBlock(sharedLayer, "00")}${layers.map((layer, i) => layerBlock(layer, `0${i + 1}`)).join("")}
     </section>
 
     <section class="build-section" id="paths" aria-labelledby="paths-title"><div class="shell">
@@ -175,13 +197,13 @@ app.innerHTML = `
     <section class="agents-section shell" id="agents" aria-labelledby="agents-title"><div class="section-head"><div><span class="section-kicker">FOR PEOPLE &amp; AGENTS</span><h2 id="agents-title">Docs you can work with.</h2></div><p>Plain Markdown guides with prerequisites, commands and reviewed source revisions.</p></div><div class="agent-index-links"><a class="text-link" href="/llms.txt">Read llms.txt ${icon("arrow")}</a><a class="text-link" href="/index.md">Site overview in Markdown ${icon("arrow")}</a><a class="text-link" href="/compatibility.md">Compatibility matrix ${icon("arrow")}</a><a class="text-link" href="/llms-full.txt">All guides in one file ${icon("arrow")}</a></div><ul class="agent-guides">${projectOrder.map(id => `<li><a href="${projects[id].guide}"><span class="agent-guide-title">${projects[id].name} ${icon("arrow")}</span><span>${projects[id].role}</span></a></li>`).join("")}</ul></section>
 
     <section class="start-section" id="start" aria-labelledby="start-title"><div class="shell start-inner">
-      <h2 id="start-title">Start with one command.</h2>
-      <p>A fresh Ubuntu or Debian host, a few questions, and a plan to confirm.</p>
-      ${commandBox("Install command, again", " command-dark")}
+      <h2 id="start-title">Start with the Ops server.</h2>
+      <p>A fresh Ubuntu or Debian host, a few questions, and a plan to confirm. Then join an Agent server with the token it gives you.</p>
+      <div class="start-commands"><p class="mini-label">1 · OPS SERVER</p>${commandBox(opsDeployment, "Ops server install command, again", " command-dark")}<p class="mini-label">2 · EACH AGENT SERVER</p>${commandBox(agentsDeployment, "Agent server install command, again", " command-dark")}</div>
       <p class="start-links"><a class="text-link" href="https://github.com/HiveMagnus" target="_blank" rel="noopener noreferrer">Browse the source ${icon("external")}</a><a class="text-link" href="/guides/hive.md">Read the Hive guide ${icon("arrow")}</a></p>
     </div></section>
   </main>
-  <footer class="site-footer" id="links"><div class="shell"><div class="footer-top"><div><a class="brand" href="#top"><span>Hive<span class="brand-colon">:</span>Magnus</span></a><p>The open source stack for agents you run yourself.<br/>Apache-2.0. On your infrastructure.</p></div><div class="ecosystem-links"><a href="https://github.com/HiveMagnus" target="_blank" rel="noopener noreferrer"><small>EXPLORE THE SOURCE</small><strong>GitHub / HiveMagnus ${icon("external")}</strong></a><a href="https://www.npmjs.com/~hivemagnus" target="_blank" rel="noopener noreferrer"><small>PACKAGES &amp; SDKS</small><strong>npm / hivemagnus ${icon("external")}</strong></a></div></div><div class="footer-projects">${projectOrder.map(id => `<a href="${projects[id].href}">${projects[id].name}</a>`).join("")}<a href="https://github.com/HiveMagnus/HiveMagnus">Site source</a><a href="/install.sh">install.sh</a><a href="/.well-known/security.txt">Security</a></div><p class="footer-legal">Apache-2.0. Product capabilities and release status are documented in each repository. ChatterMost is independently developed and Mattermost-compatible; Mattermost, Inc. does not affiliate with, endorse, or sponsor it.</p></div></footer>
+  <footer class="site-footer" id="links"><div class="shell"><div class="footer-top"><div><a class="brand" href="#top"><span>Hive<span class="brand-colon">:</span>Magnus</span></a><p>The open source stack for agents you run yourself.<br/>Apache-2.0. On your infrastructure.</p></div><div class="ecosystem-links"><a href="https://github.com/HiveMagnus" target="_blank" rel="noopener noreferrer"><small>EXPLORE THE SOURCE</small><strong>GitHub / HiveMagnus ${icon("external")}</strong></a><a href="https://www.npmjs.com/~hivemagnus" target="_blank" rel="noopener noreferrer"><small>PACKAGES &amp; SDKS</small><strong>npm / hivemagnus ${icon("external")}</strong></a></div></div><div class="footer-projects">${projectOrder.map(id => `<a href="${projects[id].href}">${projects[id].name}</a>`).join("")}<a href="https://github.com/HiveMagnus/HiveMagnus">Site source</a><a href="/install-ops.sh">install-ops.sh</a><a href="/install-agents.sh">install-agents.sh</a><a href="/.well-known/security.txt">Security</a></div><p class="footer-legal">Apache-2.0. Product capabilities and release status are documented in each repository. ChatterMost is independently developed and Mattermost-compatible; Mattermost, Inc. does not affiliate with, endorse, or sponsor it.</p></div></footer>
   <dialog id="tailscale-dialog" aria-labelledby="tailscale-title" aria-describedby="tailscale-intro"><div class="modal-heading"><span class="section-kicker">BEFORE YOU INSTALL</span><button class="modal-close" type="button" aria-label="Close Tailscale setup guide" data-close-tailscale>×</button></div><h2 id="tailscale-title">Get your host ready<br/>with Tailscale.</h2><p id="tailscale-intro">A recommended, optional way to reach HiveXUI privately and get its HTTPS certificate. Hive does not install or sign you into Tailscale.</p><ol class="tailscale-steps"><li><h3>Install and sign in</h3><p>Install Tailscale on your Linux host and the computer you’ll use to open HiveXUI. Sign both into the same tailnet.</p><a class="text-link" href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Download Tailscale ${icon("external")}</a></li><li><h3>Enable MagicDNS and HTTPS</h3><p>In your Tailscale admin console’s DNS settings, turn on MagicDNS and HTTPS Certificates.</p><a class="text-link" href="https://tailscale.com/docs/how-to/set-up-https-certificates" target="_blank" rel="noopener noreferrer">Follow Tailscale’s HTTPS guide ${icon("external")}</a></li><li><h3>Request the certificate</h3><p>Guided setup offers this when Tailscale is already signed in with HTTPS Certificates enabled. To do it yourself, run this from the launcher checkout, which the one-line installer keeps in <code>~/.local/share/hive/launcher</code>. The helper discovers this host’s Tailscale name and calls <code>tailscale cert</code>.</p><div class="modal-command"><pre tabindex="0"><code>sudo ./scripts/console-certificate.sh tailscale</code></pre><button type="button" data-copy-text="sudo ./scripts/console-certificate.sh tailscale" aria-label="Copy Tailscale certificate command">${icon("copy")}</button></div><p>It prints the HTTPS origin and writes <code>/etc/hive/tls/console.crt</code> and <code>/etc/hive/tls/console.key</code>. Enter that origin and those paths when Hive setup asks. Certificate names appear in public Certificate Transparency logs.</p></li><li><h3>Schedule renewal after installing</h3><p>Run this with the protected installation file setup created. Replace <code>FILE</code> with that path. It schedules weekly renewal and refreshes Hive’s ingress certificate; rerun it from the new checkout after upgrades.</p><div class="modal-command"><pre tabindex="0"><code>sudo ./scripts/console-certificate.sh schedule --config FILE</code></pre><button type="button" data-copy-text="sudo ./scripts/console-certificate.sh schedule --config FILE" aria-label="Copy certificate renewal command">${icon("copy")}</button></div></li></ol><div class="modal-footer"><p>Using your own DNS and certificate? <a href="/guides/hive.md#install">Follow the Hive installation guide</a>.</p><button class="button button-primary" type="button" data-close-tailscale>Back to Hive setup ${icon("arrow")}</button></div></dialog>
   <div class="sr-only" id="announce" role="status" aria-live="polite"></div>
 `;
@@ -252,30 +274,35 @@ async function copyText(button: HTMLButtonElement, value: string, feedback: { co
 }
 document.querySelectorAll<HTMLButtonElement>("[data-copy-text]").forEach(button => button.addEventListener("click", () => { void copyText(button, button.dataset.copyText!); }));
 
-// The three ways to start the install.
-const wayTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.way-tabs [role="tab"]'));
-function renderWay() {
-  const item = installWays[activeWay] ?? installWays[0];
-  requiredElement("#way-code", HTMLElement).textContent = item.code;
-  requiredElement("#way-note", HTMLParagraphElement).innerHTML = item.note;
-  requiredElement("#way-panel", HTMLDivElement).setAttribute("aria-labelledby", `way-${item.id}`);
-  wayTabs.forEach((tab, i) => {
-    tab.setAttribute("aria-selected", String(i === activeWay));
-    tab.tabIndex = i === activeWay ? 0 : -1;
+// Each installer's three ways to start it.
+function renderWay(d: Deployment) {
+  const index = activeWay[d.id];
+  const item = d.ways[index] ?? d.ways[0];
+  const panel = requiredElement(`#way-panel-${d.id}`, HTMLDivElement);
+  requiredElement(".way-code", HTMLElement, panel).textContent = item.code;
+  requiredElement(".way-note", HTMLParagraphElement, panel).innerHTML = item.note;
+  panel.setAttribute("aria-labelledby", `way-${item.id}`);
+  document.querySelectorAll<HTMLButtonElement>(`.way-tabs [data-kind="${d.id}"]`).forEach((tab, i) => {
+    tab.setAttribute("aria-selected", String(i === index));
+    tab.tabIndex = i === index ? 0 : -1;
   });
 }
-wayTabs.forEach((tab, i) => {
-  tab.addEventListener("click", () => { activeWay = i; renderWay(); });
-  tab.addEventListener("keydown", event => {
-    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
-    event.preventDefault();
-    activeWay = event.key === "Home" ? 0 : event.key === "End" ? wayTabs.length - 1 : (i + (event.key === "ArrowRight" ? 1 : -1) + wayTabs.length) % wayTabs.length;
-    renderWay();
-    wayTabs[activeWay]?.focus();
+deployments.forEach(d => {
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>(`.way-tabs [data-kind="${d.id}"]`));
+  tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => { activeWay[d.id] = i; renderWay(d); });
+    tab.addEventListener("keydown", event => {
+      if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (i + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+      activeWay[d.id] = next;
+      renderWay(d);
+      tabs[next]?.focus();
+    });
   });
-});
-requiredElement("#way-copy", HTMLButtonElement).addEventListener("click", event => {
-  if (event.currentTarget instanceof HTMLButtonElement) void copyText(event.currentTarget, (installWays[activeWay] ?? installWays[0]).code);
+  requiredElement(`.way-copy[data-kind="${d.id}"]`, HTMLButtonElement).addEventListener("click", event => {
+    if (event.currentTarget instanceof HTMLButtonElement) void copyText(event.currentTarget, (d.ways[activeWay[d.id]] ?? d.ways[0]).code);
+  });
 });
 
 const tailscaleDialog = requiredElement("#tailscale-dialog", HTMLDialogElement);
@@ -367,6 +394,6 @@ document.querySelectorAll<HTMLButtonElement>('.demo-tabs [role="tab"]').forEach(
   });
 });
 renderAtlas();
-renderWay();
+deployments.forEach(renderWay);
 renderDemo();
 requestAnimationFrame(followProductHash);
