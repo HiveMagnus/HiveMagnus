@@ -68,6 +68,21 @@ test("the compatibility page lists published releases and flags unpublished tags
   assert.match(page, /\| Magnus server \| 2\.0\.0 \| 3\.2\.0 \|/);
 });
 
+test("a Hive 4 release shows each component's server and is not an in-place upgrade from Hive 3", () => {
+  const data = fixture();
+  const split = release("4.0.1", "2026-01-04", { hivexui: "0.4.0", magnus: "2.1.0", hivemem: "1.0.0" }, { agentsManifestSHA256: "a".repeat(64) });
+  split.components.hivexui = { ...split.components.hivexui, server: "both", agentsDigest: "sha256:hivexui-agents" };
+  split.components.magnus.server = "ops";
+  split.components.hivemem.server = "agents";
+  Object.assign(data, { current: "4.0.1", currentRelease: split, releases: [split, ...data.releases] });
+  const page = compatibilityMarkdown(data);
+  assert.match(page, /Agent server manifest SHA-256 `a{64}`/);
+  assert.match(page, /\| Component \| Server \| Version \| Pinned since \| Image digest \|/);
+  assert.match(page, /\| HiveXUI \| Ops and Agent \| 0\.4\.0 \| 4\.0\.1 \| `sha256:hivexui` \(Ops\), `sha256:hivexui-agents` \(Agent\) \|/);
+  assert.match(page, /\| HiveMem \| Agent \| 1\.0\.0 \|/);
+  assert.match(page, /from 3\.2\.0: split migration, not an in-place upgrade/);
+});
+
 test("llms-full.txt introduces each document with its URL", () => {
   const text = llmsFull([{ url: "https://hivemagnus.com/index.md", text: "# One\n" }, { url: "https://hivemagnus.com/guides/a.md", text: "# Two\n\n" }]);
   assert.match(text, /^# Hive:Magnus documentation, complete\n/);

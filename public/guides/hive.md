@@ -8,43 +8,49 @@
 
 Choose Hive to plan, install, upgrade and recover a tested combination of independent Hive:Magnus products. `hive.sh` verifies a signed release manifest, renders per-host Compose projects from digest-pinned images, and records what it did. Hive plans, applies and recovers; each product keeps its own data, credentials and recovery lifecycle. The controller needs only Bash, jq, OpenSSL and Docker Compose; no Node.js runtime.
 
-| Profile | Adds |
-| --- | --- |
-| `core` | Oathweave, Emberpath, HiveMem, HiveSkills, HiveXUI, the HTTPS ingress and the Hive Registry, with their private Redis and Qdrant stores |
-| `full` | Core plus Magnus, Cindertrace and ChatterMost, each with its own private PostgreSQL, and the optional Emberfold HTTP service |
-| `custom` | Oathweave, HiveXUI, the ingress and the Hive Registry, plus the products you select |
+Hive 4 installs a deployment as two kinds of server, each from its own signed manifest and at its own HTTPS origin:
 
-Embermend is an explicit optional selection requiring compatible Magnus; see [its guide](https://hivemagnus.com/guides/embermend.md). No profile selects the Magnus web terminal gateway or [Ardent Project Studio](https://hivemagnus.com/guides/ardent-studio.md); every release offers the gateway, and interactive setup suggests Studio with the full profile. Selecting Magnus does not install a host agent: the guided setup offers one after installation, and `hive.sh magnus-agent install` installs it separately. [Ardent](https://hivemagnus.com/guides/ardent.md) is not a suite container: the Magnus host agent stages the Ardent package its signed dependency lock pins, and Magnus installs and manages it on the host; `hive.sh ardent setup` creates a first assistant profile through Magnus. From 3.19.1, **New Agent** in HiveXUI also offers the optional Lucent extension for an Ardent profile, and from 3.20.0 Studio has a Cognitive Lab area for it. Lucent is not a manifest component either: the Magnus a release pins checks the reviewed Lucent archive (0.2.2 with {{hm.suite}}) and its installed files.
+| Kind | Runs | Install |
+| --- | --- | --- |
+| Ops server, one per tenant (`--kind ops`) | Oathweave, Magnus, the Hive Registry, the Ops edition of HiveXUI and the HTTPS ingress, with their private PostgreSQL and Redis stores. Cindertrace, Embermend, Ardent Project Studio and the Magnus web terminal gateway are optional selections. | `./hive.sh install --kind ops --release latest` |
+| Agent server, one or more (`--kind agents`) | Emberpath, HiveMem with its private Qdrant, HiveSkills, the Agents edition of HiveXUI and the HTTPS ingress in the `core` profile; `full` adds ChatterMost with its private PostgreSQL and the Emberfold HTTP service. | `./hive.sh install --kind agents --release latest` |
+
+The Ops server keeps sign-in and the installation directory for the tenant. Each Agent server joins it with a one-time join token, uses the Ops sign-in, runs its own product services and reports its inventory to the Ops Registry. Agent profiles run on Agent servers. See [Ops](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md) and [Agent servers](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md).
+
+An installation file without `kind` is a Hive 3 installation: one installation with the `core`, `full` or `custom` profile. Hive 3 ended at 3.25.9, and an existing installation moves to Hive 4 by the [split migration](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md), not by an in-place upgrade; see [Upgrade](#upgrade).
+
+Embermend is an explicit optional selection requiring compatible Magnus; see [its guide](https://hivemagnus.com/guides/embermend.md). No profile selects the Magnus web terminal gateway or [Ardent Project Studio](https://hivemagnus.com/guides/ardent-studio.md). Installing Magnus on the Ops server does not install a host agent: the guided Agent server setup offers to enroll the local Magnus host agent after the products start, with an Ops-issued enrollment token bound to that Agent server, and `hive.sh magnus-agent install` installs it separately. [Ardent](https://hivemagnus.com/guides/ardent.md) is not a suite container: the Magnus host agent stages the Ardent package its signed dependency lock pins, and Magnus installs and manages it on the host; `hive.sh ardent setup` creates a first assistant profile through Magnus. From 3.19.1, **New Agent** in HiveXUI also offers the optional Lucent extension for an Ardent profile, and from 3.20.0 Studio has a Cognitive Lab area for it. Lucent is not a manifest component either: the Magnus a release pins checks the reviewed Lucent archive (0.3.1 with {{hm.suite}}) and its installed files.
 
 ## Reviewed release: {{hm.suite}}
 
-The release reviewed for the product details below is [Hive {{hm.suite}}](https://github.com/HiveMagnus/Hive/releases/tag/v{{hm.suite}}). Its tag `v{{hm.suite}}` holds the signed manifest `releases/{{hm.suite}}.json`, its detached Ed25519 signature `releases/{{hm.suite}}.json.sig` and the publisher key `trust/publisher.pub`; the same three files are attached to the release. The manifest pins every product, datastore and initialization image by multi-architecture digest (linux/amd64 and linux/arm64), and pins the controller source with `controllerSHA256`.
+The release reviewed for the product details below is [Hive {{hm.suite}}](https://github.com/HiveMagnus/Hive/releases/tag/v{{hm.suite}}). Its tag `v{{hm.suite}}` holds two signed manifests, `releases/{{hm.suite}}.json` for the Ops server and `releases/agents/{{hm.suite}}.json` for Agent servers, each with a detached Ed25519 signature (`.sig`), and the publisher key `trust/publisher.pub`. Each manifest pins every product, datastore and initialization image by multi-architecture digest (linux/amd64 and linux/arm64), and both pin the same controller source with `controllerSHA256`. The controller installs an installation only from the manifest of its kind.
 
-| Product | Version in {{hm.suite}} |
-| --- | --- |
-| Oathweave | {{hm.version:oathweave}} |
-| Emberpath | {{hm.version:emberpath}} |
-| HiveMem | {{hm.version:hivemem}} |
-| HiveSkills | {{hm.version:hiveskills}} |
-| HiveXUI | {{hm.version:hivexui}} |
-| Embermend and its worker (optional) | {{hm.version:embermend}} |
-| Magnus server and fleet gateway | {{hm.version:magnus}} |
-| Magnus host agent `@hivemagnus/magnus-agent` | {{hm.version:magnus-agent}}, with its npm integrity (`components.magnus.agentPackage`) |
-| Ardent, staged by the Magnus host agent | {{hm.version:ardent}} |
-| Cindertrace, with its optional managed collector | {{hm.version:cindertrace}} |
-| ChatterMost and its migrator | {{hm.version:chattermost}} |
-| Emberfold HTTP service | {{hm.version:emberfold}} |
-| Ardent Project Studio | {{hm.version:ardentstudio}} |
-| Hive Registry | {{hm.version:hive-registry}} |
-| Hive Ingress | {{hm.version:ingress}} |
+| Product | Server | Version in {{hm.suite}} |
+| --- | --- | --- |
+| Oathweave | Ops | {{hm.version:oathweave}} |
+| Magnus server and fleet gateway | Ops | {{hm.version:magnus}} |
+| Hive Registry | Ops | {{hm.version:hive-registry}} |
+| Cindertrace, with its optional managed collector (optional) | Ops | {{hm.version:cindertrace}} |
+| Embermend and its worker (optional) | Ops | {{hm.version:embermend}} |
+| Ardent Project Studio (optional) | Ops | {{hm.version:ardentstudio}} |
+| Emberpath | Agent | {{hm.version:emberpath}} |
+| HiveMem | Agent | {{hm.version:hivemem}} |
+| HiveSkills | Agent | {{hm.version:hiveskills}} |
+| ChatterMost and its migrator | Agent | {{hm.version:chattermost}} |
+| Emberfold HTTP service | Agent | {{hm.version:emberfold}} |
+| HiveXUI, as the `hivexui-ops` and `hivexui-agents` images | Ops and Agent | {{hm.version:hivexui}} |
+| Hive Ingress | Ops and Agent | {{hm.version:ingress}} |
+| Magnus host agent `@hivemagnus/magnus-agent` | every managed host | {{hm.version:magnus-agent}}, with its npm integrity (`agentPackage` in the Agents manifest) |
+| Ardent, staged by the Magnus host agent | Agent | {{hm.version:ardent}} |
 
-The release notes list the digest of each private datastore image. The profile `runtime-2026-12-openssl404` selects PostgreSQL 17.12 and 18.7, Redis 8.2.10 and Qdrant 1.18.3. Qdrant 1.18.3 still bundles Zstandard 1.5.x, because no Qdrant release ships 1.6.0 yet; only HiveMem reaches it, on the private network.
+The [compatibility matrix](https://hivemagnus.com/compatibility.md) lists the digest of each private datastore image: PostgreSQL {{hm.version:magnus-postgres}} and {{hm.version:cindertrace-postgres}}, Redis {{hm.version:magnus-redis}} and Qdrant {{hm.version:hivemem-qdrant}}. Qdrant 1.18.3 still bundles Zstandard 1.5.x, because no Qdrant release ships 1.6.0 yet; only HiveMem reaches it, on the private network.
 
 ### What recent releases changed
 
-- **3.25.0** Coordinates compact access-token support between Oathweave and the pinned verifiers. Embermend and ChatterMost index paged history when installed. Registry 1.8.3 fixes false catalog drift when an image was rebuilt under the same version.
-- **3.24.0** Moves growing controller and Registry payloads through files and lets backup pruning remove migration copies already covered by verified backups.
-- **3.23.0 to 3.23.3** Add the Oathweave key store and signed backup exports, adopt existing HiveMem identities for renewal, and keep status and doctor working with a large product catalog.
+- **4.0.6** Pins HiveXUI 0.24.0 for both editions: a calmer default look, a home page for each kind of server, a violet accent on Agent servers, the server name in the top bar, a sidebar filter and sortable tables. No other pin changes, and an upgrade from 4.0.5 has no migration.
+- **4.0.5** Records the Magnus store as `magnus-v2`: an Ops upgrade from 4.0.1 to 4.0.3 needs `--allow-migrations`, and a rollback across it restores the verified pre-migration archive. After a split of a native-migrated suite, Ops keeps the canonical Magnus node HTTPS endpoints for the reviewed node networks.
+- **4.0.2 and 4.0.3** Add first activation of an approved Agent server with independently reviewed recovered Emberpath, HiveMem and Qdrant stores, and make split promotion apply the signed service owners to restored data and configuration.
+- **4.0.1** The first published Hive 4 release (the 4.0.0 tag published no release): separate signed Ops and Agent server manifests with matching HiveXUI editions, the join and link commands, an ingress firewall by source class, and the split migration from signed 3.25.9. Studio 0.14.0 upgrades its store to schema 18 during the split.
 - Earlier releases are covered in the [release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hive.md) and the [compatibility matrix](https://hivemagnus.com/compatibility.md).
 
 Suite audit collection by Cindertrace is prepared in the controller but stays off in {{hm.suite}}. Every release is described in the [changelog](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/CHANGELOG.md) and [UPGRADING](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md).
@@ -64,20 +70,41 @@ On a compatible Raspberry Pi, guided setup can install Docker Engine and the Com
 
 ## Install
 
-The [installation guide](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/QUICKSTART.md) covers every step and setup question. On a fresh host:
+The [installation guide](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/QUICKSTART.md) covers every step and setup question. Install the Ops server first, on its own host and HTTPS origin:
 
 ```bash
 git clone https://github.com/HiveMagnus/Hive.git hive && cd hive
-./hive.sh --release latest
+./hive.sh install --kind ops --release latest
 ```
 
-Expected result: the launcher resolves GitHub’s latest published, non-prerelease suite release once, prints its exact version, verifies it and starts guided setup. For a fresh local installation, setup offers to install Docker Engine and the required tools, using sudo only after showing its changes and asking for consent; the new `docker` group membership takes effect in a child shell, so no logout is needed. It then offers to create the installation directory. If Tailscale is already signed in with HTTPS Certificates enabled, setup suggests this host's HTTPS name and can obtain its certificate. Every offer can be declined.
+Expected result: the launcher resolves GitHub’s latest published, non-prerelease suite release once, prints its exact version, verifies it and starts guided setup for an Ops server. Give the installer a public Ops CA certificate that validates the console certificate, and share that public CA with the operators who install Agent servers. Set the operator, sign-in, link and node source ranges of the [ingress firewall](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/FIREWALL.md); `firewall.operators` is required before either kind activates.
+
+Then, in HiveXUI Ops, open **Agent servers** and create a one-time join token (or run `./hive.sh agent-servers token --operator-token-file PATH` on Ops). On each Agent server host, with the tenant ID, the Ops origin, the public Ops CA and the token:
+
+```bash
+git clone https://github.com/HiveMagnus/Hive.git hive && cd hive
+./hive.sh install --kind agents --release latest
+```
+
+Expected result: the installer shows the Agent key’s fingerprint and waits. The Ops operator compares it with the fingerprint in the Ops list and approves that exact fingerprint (in HiveXUI, or with `./hive.sh agent-servers approve SERVER-ID FINGERPRINT --operator-token-file PATH`); only then does the installer start the products. In **Access** on Ops, assign each person the role they should have on that server, then open the Agent console and sign in with an Ops account that has a role there. The guided Agent installer then offers to enroll the local Magnus host agent, for which Ops issues a node enrollment token bound to this Agent server (`./hive.sh magnus-agent issue-node-token NODE-ID SERVER-ID --config installation.json --token-output FILE`).
+
+With a saved Agent server configuration, submit the join first, and install after Ops approves the key:
+
+```bash
+./hive.sh join --config installation.json --agent-ca-file /opt/hive/agent-ca.pem --join-token-file /run/hive/join-token
+./hive.sh link status --config installation.json
+./hive.sh install --config installation.json --release {{hm.suite}} --yes
+```
+
+`./hive.sh link sync` sends the Agent server’s signed catalog and container observations to the Ops Registry and retries queued deliveries. `./hive.sh leave --config installation.json` ends the link after confirmation; the host keeps its local product data.
+
+For a fresh local installation of either kind, setup offers to install Docker Engine and the required tools, using sudo only after showing its changes and asking for consent; the new `docker` group membership takes effect in a child shell, so no logout is needed. It then offers to create the installation directory. If Tailscale is already signed in with HTTPS Certificates enabled, setup suggests this host's HTTPS name and can obtain its certificate. Every offer can be declined.
 
 To choose this release explicitly, as its release notes show:
 
 ```bash
 git clone --branch v{{hm.suite}} https://github.com/HiveMagnus/Hive.git hive && cd hive
-./hive.sh --release {{hm.suite}}
+./hive.sh install --kind ops --release {{hm.suite}}
 ```
 
 Failed lookups stop setup instead of falling back to an older release. An already-matching local checkout stays in use. Otherwise the launcher retains the tagged controller under `${XDG_DATA_HOME:-$HOME/.local/share}/hive/releases/` and prints its path. After setup, change to that retained checkout for the lifecycle and certificate commands below, and keep it while a renewal timer uses it. Return to the original launcher checkout when selecting a new release with `--release latest`.
@@ -152,12 +179,15 @@ Return to the original launcher checkout. It selects and retains the new release
 ./hive.sh upgrade --config installation.json --release latest
 ```
 
+A Hive 3 installation does not upgrade in place to Hive 4, and on a Hive 3 configuration `--release latest` stays within the published Hive 3 line. Upgrade it to 3.25.9, then split it into an Ops server and an Agent server with the Hive 4 controller: `migrate-split plan` and `preflight` with the bridge, Ops and Agent configurations, a rehearsal on a stopped backup, `prepare-cutover`, then `apply` for Ops, approval of the Agent link and `apply` again for the Agent server, and `finish` after native agents are retargeted and verified. The Ops server keeps the original installation ID, origin and directory. Keep the original stopped archive and the signed 3.25.9 controller for rollback. Follow the [split migration procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md) and [Suite 4.0.1](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-401-separate-ops-and-agent-servers).
+
 Some upgrades also need explicit migration approval with `--allow-migrations`:
 
-- into 3.25.0 with suite-managed Embermend or ChatterMost, for their paging indexes. Upgrade external Oathweave token verifiers before moving the issuer. See [Suite 3.25.0](https://github.com/HiveMagnus/Hive/blob/v3.25.0/UPGRADING.md#suite-3250-scale-fixes-for-hive-products);
-- across 3.23.0, for Oathweave’s key store. Full installations also apply Magnus and Embermend migrations. Keep the verified pre-upgrade backup. See [Suite 3.23.0](https://github.com/HiveMagnus/Hive/blob/v3.25.0/UPGRADING.md#suite-3230-product-security-releases-the-oathweave-key-store-and-signed-backups);
+- on an Ops server, from 4.0.1, 4.0.2 or 4.0.3 into 4.0.5 or later, for the Magnus store format `magnus-v2`. The upgrade rehearses the signed migration on the restored backup first; a binary-only rollback is refused, so keep the verified pre-migration archive. See [Suite 4.0.5](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-405-magnus-and-agent-access);
+- into 3.25.0 with suite-managed Embermend or ChatterMost, for their paging indexes. Upgrade external Oathweave token verifiers before moving the issuer. See [Suite 3.25.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3250-scale-fixes-for-hive-products);
+- across 3.23.0, for Oathweave’s key store. Full installations also apply Magnus and Embermend migrations. Keep the verified pre-upgrade backup. See [Suite 3.23.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3230-product-security-releases-the-oathweave-key-store-and-signed-backups);
 - when upgrading an installation with Studio from schema 12 to 17 in 3.22.0. Keep both the database and blobs in the pre-upgrade backup. If restore reports changed configuration, stop the installation and reconcile the archived configuration before applying the restore. See the [release upgrade instructions](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3220-reviewed-agent-workflows-and-studio-schema-17).
-- from 2.x, with existing PostgreSQL stores (Magnus, Cindertrace or ChatterMost);
+- within Hive 3, on the way to 3.25.9: from 2.x, with existing PostgreSQL stores (Magnus, Cindertrace or ChatterMost);
 - from a release before 3.4.0, when the installation includes Emberpath or HiveSkills, whose data formats changed;
 - from a release before 3.6.0, when the installation includes Embermend;
 - from a release before 3.8.0, when the installation runs Magnus, for Magnus 2.10.0's two additive migrations.
@@ -171,8 +201,8 @@ Some upgrades also need explicit migration approval with `--allow-migrations`:
 An upgrade from 3.7.x without Magnus, or with an external Magnus, needs none, and neither does one from 3.8.0 to 3.8.1 or from 3.8.1 to any later release up to 3.13.5 (for example 3.9.7 to 3.9.8, 3.10.0 to 3.11.0, 3.11.0 to 3.11.1, 3.11.1 to 3.11.2, 3.12.0 to 3.12.1 or 3.12.1 to 3.12.2, 3.12.2 to 3.12.3, 3.12.3 to 3.12.4, 3.12.4 to 3.12.5, 3.12.5 to 3.12.6, 3.12.6 to 3.12.7, 3.12.7 to 3.12.9, 3.12.9 to 3.13.0, 3.13.0 to 3.13.1, 3.13.1 to 3.13.2, 3.13.2 to 3.13.3, 3.13.3 to 3.13.4 or 3.13.4 to 3.13.5), nor one from 3.14.0 to 3.14.1, nor one from 3.14.1 to 3.14.2 without a suite-managed Magnus, nor one from 3.14.2 to 3.14.3, nor one from 3.15.0 to 3.15.1, nor one from 3.15.1 to 3.15.2 without a suite-managed Magnus, nor one from 3.15.2 to 3.15.3, nor one from 3.15.3 to 3.16.0, nor one from 3.17.0 to 3.17.1, nor one from 3.17.1 to 3.18.0, 3.18.1 or 3.18.2, nor one from 3.18.0, 3.18.1, 3.18.2, 3.19.1, 3.20.0, 3.20.1 or 3.20.2 to 3.21.0, except an upgrade to 3.12.0 or later where HiveMem has data owned by `hive-router`, as listed above. Magnus 3 upgrades from Magnus 2.10.2 only, so an installation that runs Magnus on a release before 3.8.1 upgrades to 3.8.1 first; Magnus 4.0.0 upgrades from Magnus 3.7.0 only, so it then upgrades to 3.17.1 before a 3.18 release (3.18.0, 3.18.1 or 3.18.2, which pin Magnus 4.0.0); and the Magnus that 3.19.1 and later pin upgrades from Magnus 4.0.0 or later only (`components.magnus.upgrade.minUpgradeFrom` in the signed manifest), so an installation with a suite-managed Magnus takes a 3.18 release before 3.19.1 or later. From 3.17.1, that is 3.18.2 and then {{hm.suite}}; a direct upgrade is refused before anything changes, naming the release to take first. An installation without Magnus has no such steps, and an external Magnus is upgraded on its own host, outside the suite upgrade. In the notes below, `--release {{hm.suite}}` stands for the release of the step you are taking. Before it changes anything, `hive.sh upgrade` checks a suite-managed Magnus as Magnus 3's start-up guard will and refuses, naming the blockers, while a node has no active key or its agent does not sign its evidence.
 
 ```bash
-./hive.sh plan --config installation.json --release {{hm.suite}} --allow-migrations
-./hive.sh upgrade --config installation.json --release {{hm.suite}} --allow-migrations
+./hive.sh plan --config installation.json --release X.Y.Z --allow-migrations
+./hive.sh upgrade --config installation.json --release X.Y.Z --allow-migrations
 ```
 
 The installer takes a verified pre-change backup, rehearses the new runtime and migration on a disposable copy, then migrates the stopped live stores and rebuilds their indexes before activation. Credentials, ownership, PostgreSQL majors, application records and component selection are retained. HiveXUI is unavailable while services and stores are stopped or migrated; the duration depends on the data and index rebuilds. A core installation has no PostgreSQL store to migrate, and moving between releases with unchanged datastore formats does not repeat a migration.
@@ -236,7 +266,7 @@ From 3.19.1, upgrade from the 3.18 line with the host agent of the target releas
 
 For a target in the 3.20.x line, upgrade from 3.19.1 or the 3.18 line in the same way; Magnus, HiveMem and Emberpath keep their storage formats, so no `--allow-migrations` is needed from 3.18.0 or later. The Cognitive Lab's operator parts need the Ardent Project Studio the release pins and a node agent at studio level 7, which the 4.2.1 agent provides: without it the Lab says which upgrade it needs, and older agents keep working otherwise, so upgrade the agents on the nodes that host Lucent profiles. When a node installs the staged Ardent, a profile that carries the reviewed Lucent 0.1.0 has that archive replaced by the reviewed 0.2.2 in place; any other Lucent archive stops the Ardent upgrade for review. HiveMem 1.13.0 accepts the memory types `self_knowledge` and `developmental`; after a rollback, an earlier release reads memories of those types as `episodic`, and their payload keeps the real type. See [Suite 3.20.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3200-the-cognitive-lab).
 
-An upgrade to {{hm.suite}} from 3.21.3 needs `--allow-migrations` for the Oathweave key store and also crosses the Studio schema boundary when Studio is installed. Retain the pre-upgrade backup to roll back the schema change. Follow the host-agent preparation for your starting release as described above. After upgrading, run `./hive.sh post-upgrade` from the new checkout to install the Magnus {{hm.version:magnus-agent}} host agent. On a node with Lucent profiles, stop them and install the staged Ardent {{hm.version:ardent}} through **Ardent installations** or the `package-install` profile action. This replaces Lucent 0.2.2 with 0.3.0 in place. Profiles on Ardent 3.8.3 with Lucent 0.2.2 remain recognized and can continue running. See [Suite 3.21.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3210-lucent-030-and-guided-setup-fixes).
+Within Hive 3, an upgrade to 3.25.9 from 3.21.3 needs `--allow-migrations` for the Oathweave key store and also crosses the Studio schema boundary when Studio is installed. Retain the pre-upgrade backup to roll back the schema change. Follow the host-agent preparation for your starting release as described above. After upgrading, run `./hive.sh post-upgrade` from the new checkout to install the Magnus 4.5.5 host agent. On a node with Lucent profiles, stop them and install the staged Ardent 3.10.2 through **Ardent installations** or the `package-install` profile action. This replaces Lucent 0.2.2 with 0.3.0 in place. Profiles on Ardent 3.8.3 with Lucent 0.2.2 remain recognized and can continue running. See [Suite 3.21.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3210-lucent-030-and-guided-setup-fixes).
 
 After upgrading, switch to the retained checkout the launcher printed and finish the remaining steps. The installation file keeps the release it was installed with, and an upgrade does not rewrite it: the new checkout uses its own release, and says so. From 3.20.1 that also holds when the new release shares its controller with the release the file names (as 3.20.0 does with 3.19.1, and 3.20.2 with 3.20.1), for every command except `rollback`, which keeps the file's release as its default target; before 3.20.1 such a checkout kept the file's release, with its older Magnus agent pin, and `post-upgrade`, `magnus-agent`, `doctor` and `backup` needed `--release`. `post-upgrade` shows and confirms each change: it updates Magnus host agents older than the release (unattended, only with `--yes`), adds missing HiveXUI browser clients to Oathweave, marks the setup checklist items it completes as done, and lists what is left. A successful interactive upgrade also offers `admin-access setup`; after an unattended one, run it when ready:
 
@@ -267,7 +297,7 @@ With Magnus, HiveMem and Oathweave and an enrolled host agent, `ardent setup` in
 ./hive.sh ardent check --profile assistant --config installation.json
 ```
 
-From 3.19.1, **New Agent** in HiveXUI offers the optional Lucent extension: select it when you create a profile. Magnus checks the published Lucent archive and the installed files; the reviewed archive is 0.3.0 from 3.21.0 (0.2.2 from 3.20.0, 0.1.0 in 3.19.1). Lucent starts in off mode and records study evidence within the profile, so enable its study mode on that profile before you start a study or challenge in Studio's Cognitive Lab. From 3.20.0 the Cognitive Lab is a Studio area in HiveXUI beside Team, Room and Agents; its operator parts (Lucent status, beliefs and lineages, the safety review queue, mode changes and policy rollback, belief challenges) need a node agent at studio level 7, which the 4.2.1 agent provides, and without it the Lab says which upgrade it needs. A stopped profile with Lucent 0.2 is backed up natively only once its node runs Ardent 3.8.3, which the host agent of 3.20.2 stages; see [Upgrade](#upgrade).
+From 3.19.1, **New Agent** in HiveXUI offers the optional Lucent extension: select it when you create a profile. Magnus checks the published Lucent archive and the installed files; the reviewed archive is 0.3.1 with {{hm.suite}} (0.3.0 from 3.21.0, 0.2.2 from 3.20.0, 0.1.0 in 3.19.1). Lucent starts in off mode and records study evidence within the profile, so enable its study mode on that profile before you start a study or challenge in Studio's Cognitive Lab. From 3.20.0 the Cognitive Lab is a Studio area in HiveXUI beside Team, Room and Agents; its operator parts (Lucent status, beliefs and lineages, the safety review queue, mode changes and policy rollback, belief challenges) need a node agent at studio level 7, which the 4.2.1 agent provides, and without it the Lab says which upgrade it needs. A stopped profile with Lucent 0.2 is backed up natively only once its node runs Ardent 3.8.3, which the host agent of 3.20.2 stages; see [Upgrade](#upgrade).
 
 From 3.14.0, `doctor` and `ardent status` also list the [agent dependencies](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/FULL.md#agent-dependencies) Magnus resolved for Ardent (`GET /api/v1/ardent/dependencies`, Magnus 3.3.0 or later): HiveMem, HiveSkills and Emberpath, each with its status (`usable`, `missing`, `unsupported` or `awaiting_configuration`), its source (`override`, `registry` or `none`) and, when it is not usable, why; `ardent status` adds the report to its JSON as `dependencies`. A Magnus before 3.3.0 prints `Magnus is too old to report agent dependencies (needs 3.3.0)`, and neither command fails because of the report. The suite configures HiveMem, HiveSkills and, from 3.14.1, Emberpath for a suite-managed Magnus explicitly, so they report `source: override`; Emberpath's address is `MAGNUS_ARDENT_EMBERPATH_URL=<console origin>/v1`, the model route agents reach from their own hosts. An installation set up before 3.14.1 keeps its Magnus environment and adds that line by hand, as described under [Upgrade](#upgrade). From 3.15.2 (Magnus 3.5.0), an agent with an Emberpath model alias also needs an Emberpath client key, which Magnus checks and delivers only with that explicitly configured address; with an Emberpath only the Registry named, New Agent answers `409 EMBERPATH_NOT_EXPLICIT` and a definition's preflight reports `SECRET_UNBOUND`. The suite does not set Magnus's Registry discovery (`MAGNUS_HIVE_REGISTRY_URL` and `MAGNUS_HIVE_REGISTRY_TOKEN_FILE`), because the Registry's internal endpoints are private-network addresses that agents on fleet hosts cannot reach. From Magnus 3.3.1 the report checks Emberpath at its model API (`GET <endpoint>/models`), so a console whose root health belongs to another service no longer makes Emberpath look usable. A resolved dependency is only available: HiveMem enrollment, skill installation and channel enablement keep their own steps and credentials.
 
@@ -308,6 +338,6 @@ The npm launcher `@hivemagnus/hive` and the other 1.x npm packages are the legac
 
 Reviewed 2026-11-14 against tag `v3.8.0`, commit `2fe6f690556ff75d47b76301eb6cc8e5c25a4a91`: [README](https://github.com/HiveMagnus/Hive/blob/v3.8.0/README.md), [deployment overview](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/README.md), [installation guide](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/QUICKSTART.md), [full profile](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/FULL.md), [native migration](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/MIGRATE_NATIVE.md), [backups](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/BACKUPS.md), [upgrading](https://github.com/HiveMagnus/Hive/blob/v3.8.0/UPGRADING.md), [advisory remediation](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/ADVISORY_REMEDIATION.md), [releasing](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/RELEASING.md), [Hive Registry API](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/hive-registry-api.md), [release launcher](https://github.com/HiveMagnus/Hive/blob/v3.8.0/scripts/suite/release-launcher.sh), the [changelog](https://github.com/HiveMagnus/Hive/blob/v3.8.0/CHANGELOG.md) entries for 3.0.0 to 3.8.0, `releases/3.8.0.json` and the `hive.sh --help` text. No installation command was run for this review. Release notes: [3.8.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.8.0). The default command clones the launcher and uses `--release latest`; exact versions remain supported. Follow current docs for later releases. License: Apache-2.0.
 
-Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). The suite updates compact-token verifiers together, adds paging indexes for selected Embermend and ChatterMost installations, and fixes catalog drift after same-version image rebuilds. [Tagged release notes](https://github.com/HiveMagnus/Hive/blob/v3.25.0/CHANGELOG.md).
+Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). Hive 4 installs an Ops server and joined Agent servers from two signed manifests, and an existing Hive 3 installation splits from 3.25.9. The guide's install, release and upgrade sections were reviewed against the tag's `deployment/OPS.md`, `AGENT_SERVERS.md`, `SPLIT_MIGRATION.md`, `FIREWALL.md`, `QUICKSTART.md`, `UPGRADING.md` and both manifests; no command was run. Sections not named here still describe the single-installation procedures that the tag's `QUICKSTART.md` keeps for the Hive 3 bridge. [Tagged release notes](https://github.com/HiveMagnus/Hive/blob/v4.0.6/CHANGELOG.md).
 
 Earlier release records for this guide are kept in the site repository's [hive release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hive.md); what each Hive release changed is in its [changelog](https://github.com/HiveMagnus/Hive/blob/main/CHANGELOG.md).
