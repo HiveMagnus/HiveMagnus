@@ -29,3 +29,5 @@ Release update, 2026-12-01: [Hive 3.20.2](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-01: [Hive 3.21.0](https://github.com/ChefTaco/hive/releases/tag/v3.21.0) pins [Emberpath 2.13.1](https://github.com/ChefTaco/Emberpath/releases/tag/v2.13.1), commit `a68008f13d2d1d7d78bc0faf8dc7ede29a0641f3`. The image ships cross-spawn 7.1.2. No database migration or settings change is needed. See the [changelog](https://github.com/ChefTaco/Emberpath/blob/v2.13.1/CHANGELOG.md). This documentation review ran no installation commands.
 
 Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/releases/tag/v3.21.3) pins Emberpath 2.13.2. The product image includes OpenSSL 4.0.4. This upgrade requires no data migration from 2.13.1. [Tagged changelog](https://github.com/ChefTaco/Emberpath/blob/v2.13.2/CHANGELOG.md)
+
+Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Adaptive routing scores eligible samples per provider. Console identity administration uses the signed-in person’s Oathweave token. [Tagged release notes](https://github.com/HiveMagnus/Emberpath/blob/v2.14.1/CHANGELOG.md).

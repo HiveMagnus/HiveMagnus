@@ -27,3 +27,5 @@ Release update, 2026-12-01: [Hive 3.20.2](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/releases/tag/v3.21.3) pins ArdentStudio 0.11.1. The product image includes OpenSSL 4.0.4. Upgrading from 0.11.0 requires no data migration. [Tagged changelog](https://github.com/ChefTaco/ArdentStudio/blob/v0.11.1/CHANGELOG.md)
 
 Release update, 2026-12-02: [Hive 3.22.0](https://github.com/ChefTaco/hive/releases/tag/v3.22.0). Save regression cases, compare matched runs, record blinded grades and promote the reviewed definition to a canary. The suite rehearses migrations 13–17 before applying them to the stopped store. [Tagged release notes](https://github.com/ChefTaco/ArdentStudio/blob/v0.12.0/CHANGELOG.md)
+
+Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Studio filters project tasks in SQLite and supports cursor pagination. Actions a person requests in Magnus use a token exchanged for that person. [Tagged release notes](https://github.com/HiveMagnus/ArdentStudio/blob/v0.13.1/CHANGELOG.md).

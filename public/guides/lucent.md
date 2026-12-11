@@ -12,7 +12,7 @@ Lucent is young. Its acceptance ledger separates what has run live from what has
 
 ## In a Hive installation
 
-Lucent is not a component of the Hive manifest and has no container. [Magnus](https://hivemagnus.com/guides/magnus.md#lucent-for-ardent-agents) installs it on a fleet host as part of an Ardent agent:
+Lucent is not a component of the Hive manifest and has no container. [Magnus](https://hivemagnus.com/guides/magnus.md#lucent-for-ardent-agents) installs it on a fleet host as part of an Ardent agent. In Hive 4, Ardent profiles, and so Lucent, run on Agent servers or on nodes bound to one, never on the Ops server; the Magnus and Studio screens named below are in the UI of the Ops server:
 
 - Hive {{hm.suite}} pins Magnus {{hm.version:magnus}}, whose host agent stages Ardent {{hm.version:ardent}} and includes reviewed Lucent 0.3.1. Installing the staged Ardent can replace an earlier reviewed Lucent archive. To deploy Lucent 0.3.2 through Magnus, first review its package for the target Ardent core and install a signed extension list that admits it.
 - In [HiveXUI](https://hivemagnus.com/guides/hivexui.md#lucent-and-the-cognitive-lab) {{hm.version:hivexui}}, **Enable Lucent** is on the Model step of Magnus's New Agent, in the Magnus section and behind **New agent** in Studio. It is offered on a node that reports the reviewed package. Magnus checks the package's version, npm archive integrity and package-tree digest in the preflight and in the install, and the node keeps the reviewed package across profile restarts.
@@ -126,6 +126,6 @@ Follow the [README](https://github.com/HiveMagnus/Lucent/blob/v0.3.2/README.md) 
 
 ## Source review
 
-Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Lucent 0.3.2 parses plain and Markdown-wrapped model JSON without a backtracking suffix expression. Hive 3.25.0 ships Magnus with reviewed Lucent 0.3.1 for Ardent 3.10.1. [Tagged release notes](https://github.com/HiveMagnus/Lucent/blob/v0.3.2/CHANGELOG.md).
+Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, profiles that run Lucent are on Agent servers, and New Agent and the Cognitive Lab are in the UI of the Ops server. The reviewed Lucent version is unchanged: 0.3.2 is the latest tag, and the Magnus 4.6.0 host agent still carries reviewed Lucent 0.3.1. No installation or study command was run for this review. [Tagged release notes](https://github.com/HiveMagnus/Lucent/blob/v0.3.2/CHANGELOG.md).
 
 Earlier releases are covered in the [Lucent release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/lucent.md). What each Lucent release changed is in its [changelog](https://github.com/HiveMagnus/Lucent/blob/main/CHANGELOG.md).

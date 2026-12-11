@@ -35,3 +35,5 @@ Release update, 2026-12-01: [Hive 3.21.0](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/releases/tag/v3.21.3) pins Magnus 4.3.3. Run the suite post-upgrade step to install the host agent with the enrollment, discovery and historical-controller fixes. This upgrade requires no data migration from 4.3.0. [Tagged changelog](https://github.com/ChefTaco/Magnus/blob/v4.3.3/CHANGELOG.md)
 
 Release update, 2026-12-02: [Hive 3.22.0](https://github.com/ChefTaco/hive/releases/tag/v3.22.0). The host agent stages Ardent 3.9.0. Managed previews carry the variation lineage and evaluation settings. Run the suite post-upgrade step to update existing host agents. [Tagged release notes](https://github.com/ChefTaco/magnus/blob/v4.4.0/CHANGELOG.md)
+
+Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Magnus bounds concurrent dependency checks across the full fleet, accepts signed compact Oathweave grants, and stages Ardent 3.10.1 with reviewed Lucent 0.3.1. [Tagged release notes](https://github.com/HiveMagnus/Magnus/blob/v4.5.2/CHANGELOG.md).

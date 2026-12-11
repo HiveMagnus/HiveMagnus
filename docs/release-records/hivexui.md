@@ -43,3 +43,5 @@ Release update, 2026-12-01: [Hive 3.21.0](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/releases/tag/v3.21.3) pins HiveXUI 0.20.1. The image requires OpenSSL 3.5.10-r0 or newer. This upgrade requires no data migration from 0.20.0. [Tagged changelog](https://github.com/ChefTaco/HiveXUI/blob/v0.20.1/CHANGELOG.md)
 
 Release update, 2026-12-02: [Hive 3.22.0](https://github.com/ChefTaco/hive/releases/tag/v3.22.0). The first-run choices open the agent starter, fleet setup or answer investigation. Studio displays source evidence, paired time and token use, and defects introduced or corrected. [Tagged release notes](https://github.com/ChefTaco/HiveXUI/blob/v0.21.0/CHANGELOG.md)
+
+Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). HiveXUI follows page cursors for Studio tasks, Embermend occurrences and Magnus fleet selection. Analysts can finish reviewing historical occurrences before verification is complete. [Tagged release notes](https://github.com/HiveMagnus/HiveXUI/blob/v0.22.1/CHANGELOG.md).
