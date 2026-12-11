@@ -117,9 +117,9 @@ main() {
       ops|agents) ;;
       *) die 'choose ops or agents';;
     esac
-    # The current signed launcher accepts a saved installation configuration and explicit
-    # manifest. The installer never takes a join token or credentials in its arguments.
-    local release_seen=false
+    # The signed controller handles both guided and saved-config installations. It reads
+    # join credentials only after the operator has reviewed the Agent server plan.
+    local release_seen=false unattended=false
     local -a install_options=()
     [[ ${1:-} != install ]] || shift
     while (($#)); do
@@ -130,12 +130,17 @@ main() {
         --release)
           [[ "$release_seen" == false && ( ${2:-} == latest || ${2:-} == "$version" ) ]] || die 'name the verified release once with --release'
           release_seen=true; shift 2;;
-        --non-interactive|--yes) install_options+=("$1"); shift;;
+        --non-interactive) unattended=true; install_options+=("$1"); shift;;
+        --yes) install_options+=("$1"); shift;;
         *) die 'Hive 4 installers accept only --release, --config, --non-interactive and --yes. Never pass a join token on the command line.';;
       esac
     done
-    [[ -n "$config" ]] && jq -es --arg kind "$install_kind" 'length==1 and .[0].kind==$kind' "$config" >/dev/null 2>&1 ||
-      die "this installer requires --config FILE with installation kind $install_kind"
+    if [[ -n "$config" ]]; then
+      jq -es --arg kind "$install_kind" 'length==1 and .[0].kind==$kind' "$config" >/dev/null 2>&1 ||
+        die "this installer requires --config FILE with installation kind $install_kind"
+    elif [[ "$terminal" != true || "$unattended" == true ]]; then
+      die "without a terminal this installer requires --config FILE with installation kind $install_kind"
+    fi
   else
     [[ -z "$install_kind" ]] || die 'Ops and Agent servers require a published Hive 4 release. Use install.sh for earlier releases.'
   fi
@@ -264,6 +269,9 @@ main() {
   # The working directory stays yours: hive.sh resolves relative paths, such as --config, from it.
   if [[ -n "$install_kind" ]]; then
     say "starting the verified $install_kind installer for release $version"
+    if [[ -z "$config" ]]; then
+      exec bash "$directory/hive.sh" install --kind "$install_kind" --release "$version" "${install_options[@]}"
+    fi
     exec bash "$directory/hive.sh" install --config "$config" --release "$version" --manifest "$directory/$manifest_path" \
       --signature "$directory/$manifest_path.sig" --trust-key "$directory/trust/publisher.pub" "${install_options[@]}"
   fi

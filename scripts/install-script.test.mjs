@@ -225,6 +225,15 @@ test("install.sh offers a terminal choice for a published Hive 4 release", t => 
   assert.match(result.stdout, /--manifest .*\/releases\/agents\/4\.0\.0\.json/);
 });
 
+test("the Agent installer hands guided setup to the verified release controller", t => {
+  const box = sandbox(t, { latest: "4.0.0", kind: "agents" });
+  refused(box.run(["--release", "4.0.0", "--non-interactive"]), /requires --config FILE/);
+  const result = spawnSync("script", ["-qec", "bash install.sh --release 4.0.0", "/dev/null"],
+    { encoding: "utf8", cwd: box.root, input: "", env: box.environment() });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^launcher:install --kind agents --release 4\.0\.0\r?$/m);
+});
+
 test("the Hive 4 installer refuses unpublished tags, mismatched kinds, unsafe options and bad pairs", async t => {
   await t.test("an unpublished exact tag is refused before cloning", t => {
     const box = sandbox(t, { kind: "agents" });
