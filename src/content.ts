@@ -355,7 +355,7 @@ export const afterInstall: { title: string; text: string; code?: string }[] = [
 export const coming3x = {
   title: "Already running Hive 3?",
   text: "Upgrade to Hive 3.25.9 first. The split migration then rehearses on a restored copy of a full backup and turns the installation into an Ops server and an Agent server on the same machine, already joined. Sign-ins, the console address and node agents stay as they were. Moving the Agent server to a machine of its own, which is what isolates it, is planned for Hive 4.1.",
-  href: "https://github.com/HiveMagnus/Hive/blob/v4.0.0/deployment/SPLIT_MIGRATION.md",
+  href: "https://github.com/HiveMagnus/Hive/blob/v4.0.1/deployment/SPLIT_MIGRATION.md",
 };
 
 export type DevPiece = { code: string; title: string; text: string; href: string; label: string };
