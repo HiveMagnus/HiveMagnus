@@ -16,6 +16,19 @@ For a site change, run `npm ci`, `npm run build` and the checks documented in [A
 
 The build fills version tokens from `data/versions.json`, writes `compatibility.md` and `llms-full.txt`, and dates each sitemap URL with the last Git commit that changed its source. Pages clones the repository shallowly, so the build first runs `git fetch --unshallow` (it logs "Fetched the full Git history"); if that fails it publishes the sitemap without `<lastmod>` and logs a warning.
 
+## Hive 4 installer entry points
+
+The build generates `install-ops.sh` and `install-agents.sh` from `public/install.sh`. Each
+requires a stable Hive 4 GitHub release and verifies both signed manifests against the tagged
+controller before starting it. The Hive 4 launcher uses `jq` to read the release records and
+manifests. In a terminal, the controller guides setup for the selected kind. Unattended setup
+requires an installation JSON with the matching kind. The generic `install.sh` offers both
+kinds in a terminal when it resolves a stable Hive 4 release.
+
+Keep the public install guides on the current release until the tagged Hive controller supports
+guided Ops setup and Agent server joining. The controller reads the join token from a
+protected file or the terminal. Tokens must stay out of command arguments.
+
 After deployment, check the canonical domain in a real browser, verify the certificate, navigate every walkthrough, copy a command, and open the UI captures. Fetch `https://hivemagnus.com/install.sh` and compare it byte for byte with `public/install.sh` at the deployed commit; it must return `200` with `text/plain; charset=utf-8`. Confirm the served deployment corresponds to the intended Git commit. The static response policy is in `public/_headers`. Unknown paths must return the `public/404.html` page with status 404; without that file Pages answers every path with `index.html` and status 200.
 
 HSTS uses `max-age=31536000` (one year), raised from the initial `86400` on 2026-11-17 after HTTPS stayed healthy. It omits `includeSubDomains` and `preload`, so it applies only to the host that sends it; add those only after confirming every current and future subdomain serves HTTPS.

@@ -32,10 +32,11 @@ main() {
   local legacy_repository=https://github.com/ChefTaco/hive.git
   local index=https://api.github.com/repos/HiveMagnus/Hive/releases/latest
   local guide=https://hivemagnus.com/guides/hive.md
+  local install_kind=''
   # SHA-256 of the Hive publisher's public key (DER). Releases are signed with it offline.
   local publisher=c0d0665a70969f37c8f1cffbdcf8e54df13626f8dbd4b5759a7c44843d86d1b2
   local base directory version='' previous='' argument terminal=false answer architecture tool tag staging='' work='' origin
-  local release_position=-1 position
+  local release_position=-1 position release_record='' config='' manifest_path='' manifest
   local -a sudo=() arguments
 
   say() { printf 'Hive: %s\n' "$*" >&2; }
@@ -93,12 +94,56 @@ main() {
 
   if [[ -z "$version" ]]; then
     command -v curl >/dev/null 2>&1 || die 'curl is required to find the newest release. Install curl, or name a release: --release X.Y.Z'
-    tag=$(curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 "$index" |
-      grep -o '"tag_name"[[:space:]]*:[[:space:]]*"v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*"') || tag=''
+    release_record=$(curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 "$index") || release_record=''
+    tag=$(grep -o '"tag_name"[[:space:]]*:[[:space:]]*"v[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*"' <<< "$release_record") || tag=''
     tag=${tag%%$'\n'*}; version=${tag##*\"v}; version=${version%\"}
     [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die 'could not find the newest published release. Try again, or name a release: --release X.Y.Z'
   fi
   [[ ${version%%.*} -ge 2 ]] || die "release $version is not a suite release; name a release from 2.0.0 on"
+  if [[ ${version%%.*} -ge 4 ]]; then
+    command -v jq >/dev/null 2>&1 || die 'jq is required to verify Hive 4 releases and installation kinds. Install jq, then run this again'
+    if [[ -z "$release_record" ]]; then
+      command -v curl >/dev/null 2>&1 || die 'curl is required to confirm that a Hive 4 release is published'
+      release_record=$(curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 60 "${index%/latest}/tags/v$version") || release_record=''
+    fi
+    jq -es --arg tag "v$version" 'length==1 and (.[0] | .draft==false and .prerelease==false and .tag_name==$tag)' <<< "$release_record" >/dev/null 2>&1 ||
+      die "Hive 4 release $version is not a published stable release"
+    if [[ -z "$install_kind" ]]; then
+      [[ $terminal == true ]] || die 'choose install-ops.sh or install-agents.sh when installing Hive 4 without a terminal'
+      printf 'Hive: Choose an installation kind [ops/agents]: ' >&2
+      read -r install_kind || die 'no installation kind chosen'
+    fi
+    case "$install_kind" in
+      ops|agents) ;;
+      *) die 'choose ops or agents';;
+    esac
+    # The signed controller handles both guided and saved-config installations. It reads
+    # join credentials only after the operator has reviewed the Agent server plan.
+    local release_seen=false unattended=false
+    local -a install_options=()
+    [[ ${1:-} != install ]] || shift
+    while (($#)); do
+      case "$1" in
+        --config)
+          [[ -z "$config" && ${2:-} != '' && $2 != --* ]] || die 'pass --config FILE once'
+          config=$2; shift 2;;
+        --release)
+          [[ "$release_seen" == false && ( ${2:-} == latest || ${2:-} == "$version" ) ]] || die 'name the verified release once with --release'
+          release_seen=true; shift 2;;
+        --non-interactive) unattended=true; install_options+=("$1"); shift;;
+        --yes) install_options+=("$1"); shift;;
+        *) die 'Hive 4 installers accept only --release, --config, --non-interactive and --yes. Never pass a join token on the command line.';;
+      esac
+    done
+    if [[ -n "$config" ]]; then
+      jq -es --arg kind "$install_kind" 'length==1 and .[0].kind==$kind' "$config" >/dev/null 2>&1 ||
+        die "this installer requires --config FILE with installation kind $install_kind"
+    elif [[ "$terminal" != true || "$unattended" == true ]]; then
+      die "without a terminal this installer requires --config FILE with installation kind $install_kind"
+    fi
+  else
+    [[ -z "$install_kind" ]] || die 'Ops and Agent servers require a published Hive 4 release. Use install.sh for earlier releases.'
+  fi
   directory=$base/$version
 
   mkdir -p -- "$base" || die "could not create $base"
@@ -127,7 +172,15 @@ main() {
     die "$directory is not at the tag of release $version. $refusal"
   status=$(git -c core.hooksPath=/dev/null -C "$directory" status --porcelain --untracked-files=all 2>/dev/null) || die "cannot read the state of $directory. $refusal"
   [[ -z "$status" ]] || die "$directory has local changes. $refusal"
-  for file in hive.sh scripts/suite/controller.sh "releases/$version.json" "releases/$version.json.sig" trust/publisher.pub; do
+  local -a manifests=("releases/$version.json")
+  [[ -z "$install_kind" ]] || manifests+=("releases/agents/$version.json")
+  local -a required_files=(hive.sh scripts/suite/controller.sh trust/publisher.pub)
+  for manifest in "${manifests[@]}"; do required_files+=("$manifest" "$manifest.sig"); done
+  if [[ -n "$install_kind" ]]; then
+    [[ ! -L "$directory/releases" && -d "$directory/releases/agents" && ! -L "$directory/releases/agents" ]] ||
+      die "release $version has no regular Agent server manifest directory. $refusal"
+  fi
+  for file in "${required_files[@]}"; do
     [[ -f "$directory/$file" && ! -L "$directory/$file" ]] || die "release $version has no regular $file. $refusal"
   done
 
@@ -169,13 +222,24 @@ main() {
   if [[ -n "$first" && "$first" != "$version" && "$(printf '%s\n%s\n' "$version" "$first" | sort -V | head -n 1)" == "$version" ]]; then
     die "release $version is older than its publisher key, which signs releases from $first. $refusal"
   fi
-  signed "$directory/trust/publisher.pub" "$directory/releases/$version.json" || die "the manifest of release $version is not signed by the Hive publisher key. $refusal"
-  grep -Eq '^  "version": "'"$version"'",?$' "$directory/releases/$version.json" || die "the signed manifest in release $version is not that release's. $refusal"
+  for manifest in "${manifests[@]}"; do
+    signed "$directory/trust/publisher.pub" "$directory/$manifest" || die "the manifest of release $version is not signed by the Hive publisher key. $refusal"
+  done
+
+  if [[ -n "$install_kind" ]]; then
+    local paired_kind
+    for manifest in "${manifests[@]}"; do
+      paired_kind=ops
+      [[ "$manifest" != releases/agents/* ]] || paired_kind=agents
+      jq -es --arg version "$version" --arg kind "$paired_kind" 'length==1 and (.[0] | .schema==1 and .version==$version and .kind==$kind)' "$directory/$manifest" >/dev/null ||
+        die "the signed manifest $manifest does not name release $version and kind $paired_kind. $refusal"
+      [[ "$paired_kind" != "$install_kind" ]] || manifest_path=$manifest
+    done
+  else
+    grep -Eq '^  "version": "'"$version"'",?$' "$directory/releases/$version.json" || die "the signed manifest in release $version is not that release's. $refusal"
+  fi
 
   # The signed manifest pins the controller: the files controller.sh lists, read as text, never run.
-  expected=$(grep -o '"controllerSHA256"[[:space:]]*:[[:space:]]*"[a-f0-9]\{64\}"' "$directory/releases/$version.json") || expected=''
-  [[ -n "$expected" && "$expected" != *$'\n'* ]] || die "the manifest of release $version pins no controller. $refusal"
-  expected=${expected%\"}; expected=${expected##*\"}
   definition=$(sed -n '/^hive_runtime_files() {$/,/^}$/p' "$directory/scripts/suite/controller.sh")
   [[ "$definition" == "hive_runtime_files() {"$'\n'"  printf '%s\\n' "* && "$definition" == *$'\n}' ]] || die "release $version lists its controller files in a form this script cannot read. $refusal"
   body=${definition#"hive_runtime_files() {"$'\n'"  printf '%s\\n' "}
@@ -186,14 +250,32 @@ main() {
     [[ "$file" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ && "/$file/" != *'/../'* && -f "$directory/$file" && ! -L "$directory/$file" ]] || die "release $version lists an unsafe controller file. $refusal"
   done
   digest=$( (cd -- "$directory" && for file in "${files[@]}"; do sha256sum --zero -- "$file" || exit 1; done) | sha256sum | cut -d ' ' -f1) || digest=''
-  [[ "$digest" == "$expected" ]] || die "the controller in $directory is not the one release $version signed. $refusal"
+  for manifest in "${manifests[@]}"; do
+    if [[ -n "$install_kind" ]]; then
+      expected=$(jq -er '.controllerSHA256 | strings | select(test("^[a-f0-9]{64}$"))' "$directory/$manifest") || expected=''
+    else
+      expected=$(grep -o '"controllerSHA256"[[:space:]]*:[[:space:]]*"[a-f0-9]\{64\}"' "$directory/$manifest") || expected=''
+      [[ -n "$expected" && "$expected" != *$'\n'* ]] || die "the manifest of release $version pins no controller. $refusal"
+      expected=${expected%\"}; expected=${expected##*\"}
+    fi
+    [[ -n "$expected" && "$expected" != *$'\n'* ]] || die "the manifest $manifest pins no controller. $refusal"
+    [[ "$digest" == "$expected" ]] || die "the controller in $directory is not the one release $version signed in $manifest. $refusal"
+  done
   rm -rf -- "$work"; work=''
 
   # Use the version just verified. Older signed controllers otherwise resolve latest again
   # through the former repository and reject a checkout created with the canonical origin.
   if ((release_position >= 0)); then arguments[release_position]=$version; fi
-  say "verified release $version; starting $directory/hive.sh ${arguments[*]}"
   # The working directory stays yours: hive.sh resolves relative paths, such as --config, from it.
+  if [[ -n "$install_kind" ]]; then
+    say "starting the verified $install_kind installer for release $version"
+    if [[ -z "$config" ]]; then
+      exec bash "$directory/hive.sh" install --kind "$install_kind" --release "$version" "${install_options[@]}"
+    fi
+    exec bash "$directory/hive.sh" install --config "$config" --release "$version" --manifest "$directory/$manifest_path" \
+      --signature "$directory/$manifest_path.sig" --trust-key "$directory/trust/publisher.pub" "${install_options[@]}"
+  fi
+  say "verified release $version; starting $directory/hive.sh ${arguments[*]}"
   exec bash "$directory/hive.sh" "${arguments[@]}"
 }
 

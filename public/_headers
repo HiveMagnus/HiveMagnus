@@ -25,6 +25,16 @@
   Content-Disposition: inline
   Cache-Control: public, max-age=300, must-revalidate, no-transform
 
+/install-ops.sh
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline
+  Cache-Control: public, max-age=300, must-revalidate, no-transform
+
+/install-agents.sh
+  Content-Type: text/plain; charset=utf-8
+  Content-Disposition: inline
+  Cache-Control: public, max-age=300, must-revalidate, no-transform
+
 /llms-full.txt
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate, no-transform

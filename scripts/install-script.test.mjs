@@ -10,6 +10,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { renderInstaller } from "./lib/installers.mjs";
 
 const script = fileURLToPath(new URL("../public/install.sh", import.meta.url));
 const source = readFileSync(script, "utf8");
@@ -50,6 +51,22 @@ function release(version, { signer = publisher, trust = signer, manifestOf = ver
   git("commit", "-qm", `Synthetic ${version}`);
   git("tag", `v${version}`);
 }
+function releasePair(version, { agentsKind = "agents", agentsDigest = controllerDigest(), change } = {}) {
+  const manifests = join(remote, "releases");
+  mkdirSync(join(manifests, "agents"), { recursive: true });
+  for (const [file, kind, digest] of [
+    [`${version}.json`, "ops", controllerDigest()],
+    [`agents/${version}.json`, agentsKind, agentsDigest],
+  ]) {
+    const manifest = join(manifests, file);
+    writeFileSync(manifest, `${JSON.stringify({ schema: 1, version, kind, controllerSHA256: digest }, null, 2)}\n`);
+    sign(manifest, successor);
+  }
+  change?.(join(manifests, "agents", `${version}.json`));
+  git("add", "-A");
+  git("commit", "-qm", `Synthetic pair ${version}`);
+  git("tag", `v${version}`);
+}
 /** A rotation statement in the shape Hive's publisher-key-rotation.sh writes, signed by `signer`. */
 function rotation(first, signer = publisher) {
   mkdirSync(join(remote, "trust", "rotations"), { recursive: true });
@@ -71,12 +88,18 @@ release("3.1.0", { signer: successor });
 release("3.0.9", { signer: successor });
 rotation("3.1.0", successor);
 release("3.1.1", { signer: successor });
+rotation("3.1.0");
+releasePair("4.0.0");
+releasePair("4.0.1", { agentsKind: "ops" });
+releasePair("4.0.2", { change: manifest => writeFileSync(`${manifest}.sig`, "damaged signature") });
+releasePair("4.0.3", { agentsDigest: "a".repeat(64) });
+releasePair("4.0.4", { change: manifest => rmSync(manifest) });
 
 const pinned = /^(  local publisher=)[a-f0-9]{64}$/m;
 const underTest = source.replace(pinned, `$1${publisher.sha}`);
 
 /** A sandbox: its own home, stub commands first on PATH, and the script with the fixture's key pinned. */
-function sandbox(t, { system = "Linux", machine = "x86_64", latest = "3.0.1", api } = {}) {
+function sandbox(t, { system = "Linux", machine = "x86_64", latest = "3.0.1", api, kind } = {}) {
   const root = mkdtempSync(join(tmpdir(), "hm-install-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const bin = join(root, "bin");
@@ -95,8 +118,9 @@ if [[ " $* " == *" clone "* ]]; then
 fi
 exec "${realGit}" "$@"`);
   writeFileSync(join(root, "api.json"), api ?? JSON.stringify({ tag_name: `v${latest}`, draft: false, prerelease: false, body: 'Notes that quote \\"tag_name\\": \\"v9.9.9\\"' }, null, 2));
-  stub("curl", `printf '%s\\n' "$*" >> "${root}/curl.log"\n[[ "\${*: -1}" == "${index}" ]] || exit 96\n[[ -z "\${CURL_FAILS:-}" ]] || exit 22\ncat "${root}/api.json"`);
-  writeFileSync(join(root, "install.sh"), underTest);
+  stub("curl", `printf '%s\\n' "$*" >> "${root}/curl.log"\n[[ "\${*: -1}" == "${index}" || "\${*: -1}" == "${index.replace(/latest$/, "")}tags/v"* ]] || exit 96\n[[ -z "\${CURL_FAILS:-}" ]] || exit 22\ncat "${root}/api.json"`);
+  writeFileSync(join(root, "install.sh"), kind ? renderInstaller(underTest, kind) : underTest);
+  writeFileSync(join(root, "installation.json"), JSON.stringify({ kind: kind ?? "agents" }));
   const environment = env => ({ PATH: `${bin}:/usr/bin:/bin`, HOME: join(root, "home"), ...env });
   const run = (args = [], env = {}) => spawnSync("bash", [join(root, "install.sh"), ...args], { encoding: "utf8", cwd: root, input: "", env: environment(env) });
   const read = name => (existsSync(join(root, name)) ? readFileSync(join(root, name), "utf8") : "");
@@ -172,6 +196,87 @@ test("a latest request passes the verified version to the signed controller", t 
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /^launcher:plan --release 3\.0\.1$/m);
   assert.equal(box.lookups().trim().split("\n").length, 1);
+});
+
+test("the Hive 4 installers are standalone and hand off their verified kind to the tagged controller", async t => {
+  for (const kind of ["ops", "agents"]) {
+    await t.test(kind, t => {
+      const box = sandbox(t, { latest: "4.0.0", kind });
+      assert.equal(spawnSync("bash", ["-n", join(box.root, "install.sh")]).status, 0);
+      const result = box.run(["--config", "installation.json", "--release", "4.0.0", "--non-interactive", "--yes"]);
+      assert.equal(result.status, 0, result.stderr);
+      const checkout = join(box.releases, "4.0.0");
+      const manifest = join(checkout, "releases", kind === "agents" ? "agents/4.0.0.json" : "4.0.0.json");
+      const args = `install --config installation.json --release 4.0.0 --manifest ${manifest} --signature ${manifest}.sig --trust-key ${join(checkout, "trust", "publisher.pub")} --non-interactive --yes`;
+      assert.ok(result.stdout.split("\n").includes(`launcher:${args}`));
+      assert.match(box.lookups(), /\/tags\/v4\.0\.0/);
+    });
+  }
+});
+
+test("install.sh offers a terminal choice for a published Hive 4 release", t => {
+  const box = sandbox(t, { latest: "4.0.0" });
+  const nonInteractive = spawnSync("setsid", ["--wait", "bash", join(box.root, "install.sh"), "--config", "installation.json"], { encoding: "utf8", cwd: box.root, input: "", env: box.environment() });
+  refused(nonInteractive, /choose install-ops\.sh or install-agents\.sh/);
+  assert.equal(box.clones(), "");
+  const result = spawnSync("script", ["-qec", "bash install.sh --config installation.json", "/dev/null"], { encoding: "utf8", cwd: box.root, input: "agents\n", env: box.environment() });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /Choose an installation kind/);
+  assert.match(result.stdout, /--manifest .*\/releases\/agents\/4\.0\.0\.json/);
+});
+
+test("the Agent installer hands guided setup to the verified release controller", t => {
+  const box = sandbox(t, { latest: "4.0.0", kind: "agents" });
+  refused(box.run(["--release", "4.0.0", "--non-interactive"]), /requires --config FILE/);
+  const result = spawnSync("script", ["-qec", "bash install.sh --release 4.0.0", "/dev/null"],
+    { encoding: "utf8", cwd: box.root, input: "", env: box.environment() });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /^launcher:install --kind agents --release 4\.0\.0\r?$/m);
+});
+
+test("the Hive 4 installer refuses unpublished tags, mismatched kinds, unsafe options and bad pairs", async t => {
+  await t.test("an unpublished exact tag is refused before cloning", t => {
+    const box = sandbox(t, { kind: "agents" });
+    refused(box.run(["--release", "4.0.0", "--config", "installation.json"], { CURL_FAILS: "1" }), /not a published stable release/);
+    assert.equal(box.clones(), "");
+  });
+  await t.test("a draft or prerelease is refused", t => {
+    for (const visibility of [{ draft: true }, { prerelease: true }]) {
+      const box = sandbox(t, { kind: "ops", api: JSON.stringify({ tag_name: "v4.0.0", draft: false, prerelease: false, ...visibility }) });
+      refused(box.run(["--config", "installation.json"]), /not a published stable release/);
+      assert.equal(box.clones(), "");
+    }
+  });
+  await t.test("the dedicated installer refuses a suite 3 release", t => {
+    const box = sandbox(t, { kind: "agents" });
+    refused(box.run(["--config", "installation.json"]), /require a published Hive 4 release/);
+    assert.equal(box.clones(), "");
+  });
+  await t.test("an opposite-kind configuration and token or trust arguments stay outside the controller", t => {
+    const box = sandbox(t, { latest: "4.0.0", kind: "agents" });
+    writeFileSync(join(box.root, "ops.json"), '{"kind":"ops"}');
+    writeFileSync(join(box.root, "empty.json"), "");
+    refused(box.run(["--config", "ops.json"]), /installation kind agents/);
+    refused(box.run(["--config", "empty.json"]), /installation kind agents/);
+    for (const option of ["--join-token", "--trust-key", "--manifest"]) {
+      const result = box.run(["--config", "installation.json", option, "opaque-placeholder"]);
+      refused(result, /installers accept only/);
+      assert.doesNotMatch(result.stdout + result.stderr, /opaque-placeholder/);
+    }
+    refused(box.run(["--config", "installation.json", "--release", "4.0.0", "--release", "4.0.0"]), /name the verified release once/);
+    assert.equal(box.clones(), "");
+  });
+  for (const [version, message] of [
+    ["4.0.1", /does not name release .* kind agents/],
+    ["4.0.2", /not signed by the Hive publisher key/],
+    ["4.0.3", /controller .* is not the one release/],
+    ["4.0.4", /no regular releases\/agents\//],
+  ]) {
+    await t.test(`bad pair ${version} is refused even from the Ops installer`, t => {
+      const box = sandbox(t, { latest: version, kind: "ops" });
+      refused(box.run(["--config", "installation.json"]), message);
+    });
+  }
 });
 
 test("a second run reuses the verified checkout instead of cloning again", t => {
