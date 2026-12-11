@@ -8,7 +8,7 @@
 
 ## Two deployments: an Ops server and Agent servers
 
-From Hive 4.0.0 a tenant runs two kinds of server, each installed, upgraded and backed up on its own from the same signed release:
+From Hive 4.0.1 a tenant runs two kinds of server, each installed, upgraded and backed up on its own from the same signed release:
 
 | | Ops server | Agent server |
 |---|---|---|
