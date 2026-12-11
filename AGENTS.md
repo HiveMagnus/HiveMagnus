@@ -7,8 +7,9 @@ it does not ship any of them. Each product's own repository is the source of tru
 ## Layout
 
 - `index.html`: page shell, head metadata and the Schema.org JSON-LD graph.
-- `src/`: the homepage. `content.ts` holds its words (the fourteen products in four layers, the
-  outcomes, the install steps, the developer pieces and the product screens), `walkthroughs.ts`
+- `src/`: the homepage. `content.ts` holds its words (the two deployments, an Ops server and Agent
+  servers, with their installers and steps; the fourteen products grouped by the server they run
+  on, Hive and HiveXUI on both; the outcomes, the developer pieces and the product screens), `walkthroughs.ts`
   the interactive walkthroughs, `diagram.ts` the architecture figure (an SVG diagram for wide
   screens and a stacked map for narrow ones, from the same labels), `icons.ts` the icons,
   `main.ts` the markup and behavior and `style.css` the styles. `release.ts` reads the reviewed
@@ -76,7 +77,8 @@ Activate the hooks once per clone with `git config core.hooksPath .githooks` aft
   product's own retained UI (the standalone Magnus console, the Cindertrace console and lab) is
   described as that product's, not as HiveXUI.
 - Ardent has its own repository and guide and can be managed by Magnus; it is headless and its
-  section shows Magnus mission control. Emberfold shows a verified CLI excerpt. Lucent and
+  section shows Magnus mission control. In Hive 4 its profiles run on Agent servers; the Ops
+  server refuses them. Emberfold shows a verified CLI excerpt. Lucent and
   Ardent Project Studio have no capture yet: their sections show drawings labelled `DRAWING`
   (Lucent's four modes, Studio's four areas), never a mock-up that could pass for a screen.
   Inference runtimes and model storage stay external to Hive.

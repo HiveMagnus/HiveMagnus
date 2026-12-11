@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f3f6fa" />
     <meta
       name="description"
-      content="Run your own AI agents with Hive:Magnus, an open source Linux stack. Install with one command on Ubuntu, Debian, or 64-bit Raspberry Pi OS."
+      content="Run your own AI agents with Hive:Magnus, an open source Linux stack: one Ops server for identity and the fleet, and Agent servers where your agents run. Ubuntu, Debian, or 64-bit Raspberry Pi OS."
     />
     <meta
       property="og:title"
@@ -14,7 +14,7 @@
     />
     <meta
       property="og:description"
-      content="Fourteen open source projects, one browser UI and a signed Linux installer you start with one command. See how the stack fits together, product by product."
+      content="Fourteen open source projects in two deployments: an Ops server for identity and the fleet, and Agent servers for your agents, each with a signed one-line installer."
     />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hivemagnus.com/" />
@@ -286,14 +286,27 @@
           The open source stack for agents you run yourself: fourteen Apache-2.0
           projects that give AI agents a runtime, a fleet, one model endpoint, memory,
           skills, identity, security and chat, on your own Linux hosts with your own
-          models. Install the whole stack with one command, or use any product on its own.
+          models. Hive installs it as two kinds of server, or use any product on its own.
         </p>
-        <pre><code>curl -fsSL https://hivemagnus.com/install.sh | bash</code></pre>
+        <h2>Two deployments</h2>
+        <p>
+          <strong>The Ops server</strong>, one per tenant, runs identity (Oathweave), the fleet
+          (Magnus), the Hive Registry and optionally Cindertrace, Embermend and Ardent Project
+          Studio, with the Hive:Magnus Ops UI. It never runs agents. Install it first:
+        </p>
+        <pre><code>curl -fsSL https://hivemagnus.com/install-ops.sh | bash</code></pre>
+        <p>
+          <strong>Agent servers</strong>, as many as you need, run Emberpath, HiveMem, HiveSkills,
+          Emberfold and ChatterMost, a Magnus host agent and your agent profiles, with the
+          Hive:Magnus Agents UI. Join each one to the Ops server with a one-time token:
+        </p>
+        <pre><code>curl -fsSL https://hivemagnus.com/install-agents.sh | bash</code></pre>
         <p>
           Ubuntu or Debian on amd64 or arm64, or 64-bit Raspberry Pi OS on compatible
-          boards. The script fetches the Hive launcher and opens guided setup, which
-          asks before it installs anything. Read <a href="/install.sh">install.sh</a> first if you
-          prefer, or follow the <a href="/guides/hive.md">Hive Linux installation guide</a>.
+          boards. Each script verifies a signed Hive 4 release and opens guided setup, which
+          asks before it installs anything. Read <a href="/install-ops.sh">install-ops.sh</a> and
+          <a href="/install-agents.sh">install-agents.sh</a> first if you prefer, or follow the
+          <a href="/guides/hive.md">Hive Linux installation guide</a>.
           Enable JavaScript to explore the architecture diagram, product previews and
           guided walkthroughs.
           <a href="https://tailscale.com/download">Tailscale</a> is our recommended

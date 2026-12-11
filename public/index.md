@@ -6,6 +6,22 @@
 
 [Build your first agent](https://hivemagnus.com/#build-agent) uses an editable rule and a local model to write and grade a cited release brief. [Improve an agent](https://hivemagnus.com/#improve-agent) shows how to change the rule and inspect the next run.
 
+## Two deployments: an Ops server and Agent servers
+
+From Hive 4.0.0 a tenant runs two kinds of server, each installed, upgraded and backed up on its own from the same signed release:
+
+| | Ops server | Agent server |
+|---|---|---|
+| How many | One per tenant | One or more, each joined to the Ops server |
+| UI | Hive:Magnus Ops | Hive:Magnus Agents |
+| Runs | Oathweave (the tenant's only identity service), Magnus, the Hive Registry; optionally Cindertrace with its collector, Embermend and Ardent Project Studio | Emberpath, HiveMem, HiveSkills; with the full profile also ChatterMost and Emberfold; a Magnus host agent linked to Ops; the agent profiles, such as Ardent with Lucent |
+| Never | Runs agents: Magnus refuses agent profiles on the Ops node. Reached by operators only. | Issues identity. It calls the Ops server only for sign-in, its own Registry record and its host agent's Magnus link. |
+| Install | `curl -fsSL https://hivemagnus.com/install-ops.sh \| bash` | `curl -fsSL https://hivemagnus.com/install-agents.sh \| bash` |
+
+Install the Ops server first. In Hive:Magnus Ops, open **Agent servers** to create a one-time join token for each Agent server. The Agent server installer asks for the tenant, the Ops address and its public CA certificate, and reads the token from a file or the prompt, never the command line. It shows its key fingerprint, and an Ops operator approves that fingerprint before any product starts. People sign in with their Ops accounts, and an operator gives each person a role on each Agent server. Both kinds may share one machine, but only separate machines isolate them. See Hive's [Ops](https://github.com/HiveMagnus/Hive/blob/main/deployment/OPS.md) and [Agent server](https://github.com/HiveMagnus/Hive/blob/main/deployment/AGENT_SERVERS.md) guides.
+
+An existing Hive 3 installation upgrades to 3.25.9 first; the [split migration](https://github.com/HiveMagnus/Hive/blob/main/deployment/SPLIT_MIGRATION.md) then rehearses on a restored copy of a full backup and turns it into an Ops server and an Agent server on the same machine. The product guides on this site still describe Hive {{hm.suite}} until they are reviewed for Hive 4.
+
 ## What it is good for
 
 Hive:Magnus is a set of open source products for running AI agents on infrastructure you own. Each product has one job and its own repository, release and API; Hive installs a tested, signed combination of them and HiveXUI puts them in one browser UI.
@@ -85,7 +101,7 @@ Enable only the integrations you configure. Installing every project is not a pr
 
 ## Install and explore
 
-The visual homepage leads with the install command, then tells why the stack exists (eight outcomes, each linking the products it uses), what the install does, an architecture diagram, a section for each of the fourteen products in four layers, the pieces developers can use on their own, and the walkthroughs. The full-stack installer targets Linux today; macOS and Windows are coming. On a fresh Ubuntu or Debian host:
+The visual homepage leads with the two deployments and their install commands, then tells why the stack exists (eight outcomes, each linking the products it uses), what each installer does, an architecture diagram of the Ops server and its Agent servers, a section for each of the fourteen products grouped by the server it runs on (Hive and HiveXUI on both), the pieces developers can use on their own, and the walkthroughs. For Hive 4, use the two installers above. The single-installation bootstrap below remains for Hive 3 releases. The full-stack installer targets Linux today; macOS and Windows are coming. On a fresh Ubuntu or Debian host:
 
 ```bash
 curl -fsSL https://hivemagnus.com/install.sh | bash
@@ -103,7 +119,7 @@ The launcher resolves `latest` once, reports the exact version, and runs its mat
 
 Each product section pairs an overview with a synthetic capture of its area in HiveXUI, the single browser UI. Magnus and Cindertrace offer multiple views. Ardent has no browser screen; its section explicitly shows Magnus mission control, where its host is managed. Emberfold shows actual synthetic CLI dry-run output. Lucent and Ardent Project Studio have no capture yet; their sections show labelled drawings of Lucent's four modes and Studio's four areas. Each section also says how to use the product without the rest of the suite. The architecture diagram shows the one HTTPS ingress, HiveXUI and Oathweave behind it, the products with their own APIs, the fleet hosts Magnus manages (where Ardent runs with its bundled Emberfold library and the optional Lucent extension), and external inference.
 
-Use `#interface-embermend`, `#interface-hive`, `#interface-magnus`, `#interface-ardent`, `#interface-oathweave`, `#interface-emberpath`, `#interface-hivemem`, `#interface-hiveskills`, `#interface-cindertrace`, `#interface-chattermost`, `#interface-hivexui`, `#interface-emberfold`, `#interface-lucent` or `#interface-ardentstudio` to go directly to a product. The earlier `#security` link still goes to Cindertrace, and `#interfaces` goes to the product overview. The use cases are at `#uses`, the install at `#install`, the architecture at `#atlas`, the pieces for developers at `#paths`, and the detailed installation walkthroughs at `#walkthroughs`.
+Use `#interface-embermend`, `#interface-hive`, `#interface-magnus`, `#interface-ardent`, `#interface-oathweave`, `#interface-emberpath`, `#interface-hivemem`, `#interface-hiveskills`, `#interface-cindertrace`, `#interface-chattermost`, `#interface-hivexui`, `#interface-emberfold`, `#interface-lucent` or `#interface-ardentstudio` to go directly to a product. The earlier `#security` link still goes to Cindertrace, and `#interfaces` goes to the product overview. The two deployments are at `#deployments`, the use cases at `#uses`, the install at `#install` (each installer at `#install-ops` and `#install-agents`, Hive 3 installations at `#install-3x`), the architecture at `#atlas`, the pieces for developers at `#paths`, and the detailed installation walkthroughs at `#walkthroughs`.
 
 The footer links [GitHub / HiveMagnus](https://github.com/HiveMagnus) and [npm / hivemagnus](https://www.npmjs.com/~hivemagnus). npm includes SDKs and individual packages; the current full suite is installed from a signed Hive release rather than the legacy npm launcher.
 
@@ -117,7 +133,7 @@ Three public projects sit beside the suite and are not installed by Hive:
 
 ## Limits and licensing
 
-This is a static project documentation site, with no required account or backend. It does not host a public operational API, MCP server, or A2A agent endpoint. The one thing it serves besides documentation is `/install.sh`, the bootstrap script above; everything that script installs comes from the Hive repository and its signed releases.
+This is a static project documentation site, with no required account or backend. It does not host a public operational API, MCP server, or A2A agent endpoint. The only things it serves besides documentation are the bootstrap scripts above, `/install.sh`, `/install-ops.sh` and `/install-agents.sh`; everything that script installs comes from the Hive repository and its signed releases.
 
 ChatterMost is independently developed and Mattermost-compatible. Mobile background push delivery, calls and upstream server plugins/marketplace are not implemented. Native Mattermost sessions remain available. Mattermost, Inc. does not affiliate with, endorse, or sponsor ChatterMost.
 

@@ -95,6 +95,45 @@ section[id], article[id], [id^="layer-"], #interfaces { scroll-margin-top: 28px;
 .command pre { flex: 1; min-width: 0; padding: 17px 0; font-size: 16px; color: #f1f6fc; }
 .command button { display: flex; align-items: center; justify-content: center; gap: 7px; background: #2b4863; color: white; border: 1px solid #58728b; border-radius: 5px; padding: 13px 14px; font-size: 13px; font-weight: 600; min-width: 92px; }
 .command button:hover { background: #3b5d7d; }
+/* The two deployments under the hero title. */
+.deployments { width: min(1080px, 100%); }
+.deployments-title { font-size: 16px; color: var(--muted); margin: 0 0 18px; text-wrap: balance; }
+.deployments-title strong { color: var(--ink); }
+.deploy-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; align-items: stretch; text-align: left; }
+.deploy-card { display: flex; flex-direction: column; gap: 12px; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--blue); border-radius: 8px; padding: 22px 22px 20px; }
+.deploy-agents { border-top-color: var(--teal); }
+.deploy-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; font: 11px "IBM Plex Mono", monospace; letter-spacing: .05em; color: var(--muted); }
+.deploy-step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--blue); color: var(--blue); font: 600 12px "IBM Plex Mono", monospace; flex: none; }
+.deploy-agents .deploy-step, .install-agents .deploy-step { border-color: var(--teal); color: var(--teal); }
+.deploy-ui { margin-left: auto; background: var(--tint); color: var(--ink); border-radius: 4px; padding: 4px 8px; letter-spacing: 0; }
+.deploy-card h2 { font-size: 30px; letter-spacing: -.03em; margin: 0; }
+.deploy-summary { font-size: 15.5px; color: var(--ink); margin: 0; min-height: 3.25em; }
+.deploy-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.deploy-runs li { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; color: var(--muted); line-height: 1.45; }
+.deploy-runs svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--teal); }
+.deploy-never { font-size: 13px; color: var(--muted); margin: 0; padding-top: 10px; border-top: 1px solid var(--line); flex: 1; }
+.deploy-card .command { padding-left: 16px; gap: 10px; box-shadow: none; }
+.deploy-card .command pre { font-size: 13px; padding: 12px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.deploy-card .command button { min-width: 0; padding: 10px 12px; }
+.deploy-card .text-link { align-self: flex-start; font-size: 14px; }
+.deployments .hero-install-note { text-align: center; }
+/* Each installer in the install section. */
+.install-kind + .install-kind { margin-top: 48px; padding-top: 40px; border-top: 1px solid var(--line); }
+.install-kind-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 22px; }
+.install-kind-head h3 { font-size: 26px; letter-spacing: -.03em; margin: 0; }
+.install-kind-head p { margin: 0; font-size: 14px; color: var(--muted); }
+.install-agents .install-card { border-top-color: var(--teal); }
+.install-agents .install-steps li::before { border-color: var(--teal); color: var(--teal); }
+.install-steps h4 { font-size: 19px; letter-spacing: -.02em; margin: 5px 0 6px; }
+.install-section > .shell > .install-needs { margin-top: 40px; }
+.install-3x { margin-top: 36px; background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 6px; padding: 18px 22px; }
+.install-3x h4 { font-size: 18px; margin-bottom: 6px; }
+.install-3x p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+.install-3x a { display: inline-flex; align-items: center; gap: 7px; color: var(--blue); font-weight: 600; font-size: 14px; }
+.start-commands { width: min(760px, 100%); display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; text-align: left; }
+.start-commands .command pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.start-commands .mini-label { color: #e3eaff; margin: 8px 0 0; font-size: 12px; }
+.dg-stack { fill: #152c42; stroke: #4d6a85; stroke-width: 1; stroke-dasharray: 4 4; }
 .hero-install-note { font-size: 13.5px; color: var(--muted); margin: 16px 0 0; }
 .hero-install-note a { color: var(--blue); font-weight: 600; white-space: nowrap; }
 .hero-install-links { display: block; margin-top: 8px; }
@@ -441,6 +480,7 @@ dialog > p { color: var(--muted); font-size: 14px; }
   .ecosystem-links strong { font-size: 20px; }
 }
 @media (max-width: 959px) {
+  .deploy-cards { grid-template-columns: 1fr; }
   .atlas-diagram { display: none; }
   .atlas-map { display: block; }
   .node-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
