@@ -3,7 +3,8 @@
 //
 //   node scripts/check-versions.mjs             offline: no stale suite version in current-state text
 //   node scripts/check-versions.mjs --manifest  also compare data/versions.json with the signed
-//                                               manifest of the current release on GitHub
+//                                               manifests of the current release on GitHub (Hive 4:
+//                                               the Ops and the Agent server manifest)
 //   node scripts/check-versions.mjs --latest    also fail when Hive has published a newer release
 //
 // The offline check reads the built Markdown and text docs. Outside a guide's "Source review"
@@ -55,28 +56,47 @@ const raw = async path => {
 };
 
 if (flags.has("--manifest")) {
-  const [manifest, signature, key] = await Promise.all([raw(`releases/${data.current}.json`), raw(`releases/${data.current}.json.sig`), raw("trust/publisher.pub")]);
+  const current = data.currentRelease;
+  const key = await raw("trust/publisher.pub");
   const work = mkdtempSync(join(tmpdir(), "hive-manifest-"));
+  // A Hive 4 release has a second signed manifest, for Agent servers.
+  const fetchVerified = async path => {
+    const [manifest, signature] = await Promise.all([raw(path), raw(`${path}.sig`)]);
+    try {
+      writeFileSync(join(work, "m.json"), manifest);
+      writeFileSync(join(work, "m.sig"), signature);
+      writeFileSync(join(work, "k.pub"), key);
+      execFileSync("openssl", ["pkeyutl", "-verify", "-pubin", "-inkey", join(work, "k.pub"), "-rawin", "-in", join(work, "m.json"), "-sigfile", join(work, "m.sig")], { stdio: "pipe" });
+    } catch (error) {
+      failures.push(`the signature of ${path} at v${data.current} does not verify: ${error.stderr?.toString().trim() || error.message}`);
+    }
+    return manifest;
+  };
+  let manifest, agentsManifest = null;
   try {
-    writeFileSync(join(work, "m.json"), manifest);
-    writeFileSync(join(work, "m.sig"), signature);
-    writeFileSync(join(work, "k.pub"), key);
-    execFileSync("openssl", ["pkeyutl", "-verify", "-pubin", "-inkey", join(work, "k.pub"), "-rawin", "-in", join(work, "m.json"), "-sigfile", join(work, "m.sig")], { stdio: "pipe" });
-  } catch (error) {
-    failures.push(`the signature of releases/${data.current}.json at v${data.current} does not verify: ${error.stderr?.toString().trim() || error.message}`);
+    manifest = await fetchVerified(`releases/${data.current}.json`);
+    if (current.agentsManifestSHA256) agentsManifest = await fetchVerified(`releases/agents/${data.current}.json`);
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
-  const current = data.currentRelease;
   if (createHash("sha256").update(manifest).digest("hex") !== current.manifestSHA256) failures.push(`data/versions.json: manifest SHA-256 of ${data.current} differs from the published manifest`);
   const published = JSON.parse(manifest.toString("utf8"));
   if (published.controllerSHA256 !== current.controllerSHA256) failures.push(`data/versions.json: controllerSHA256 of ${data.current} differs from the manifest`);
-  for (const [name, component] of Object.entries(published.components)) {
-    const recorded = current.components[name];
-    if (!recorded) failures.push(`data/versions.json: ${data.current} is missing component ${name}`);
-    else if (recorded.version !== component.version || recorded.digest !== component.image.split("@")[1]) failures.push(`data/versions.json: ${name} in ${data.current} differs from the manifest`);
+  const agents = agentsManifest ? JSON.parse(agentsManifest.toString("utf8")) : null;
+  if (agents && createHash("sha256").update(agentsManifest).digest("hex") !== current.agentsManifestSHA256) failures.push(`data/versions.json: Agent server manifest SHA-256 of ${data.current} differs from the published manifest`);
+  if (agents && agents.controllerSHA256 !== current.controllerSHA256) failures.push(`data/versions.json: controllerSHA256 of ${data.current} differs from the Agent server manifest`);
+  const digestOf = component => component.image.split("@")[1];
+  for (const [name, recorded] of Object.entries(current.components)) {
+    const ops = published.components[name], agent = agents?.components[name];
+    const server = agents ? (ops && agent ? "both" : ops ? "ops" : agent ? "agents" : null) : undefined;
+    if (!ops && !agent) failures.push(`data/versions.json: ${name} is not in the ${data.current} manifest`);
+    else if (recorded.server !== server) failures.push(`data/versions.json: ${name} in ${data.current} is recorded on the wrong server`);
+    else if (recorded.version !== (ops ?? agent).version || recorded.digest !== digestOf(ops ?? agent)) failures.push(`data/versions.json: ${name} in ${data.current} differs from the manifest`);
+    else if (ops && agent && (agent.version !== recorded.version || digestOf(agent) !== (recorded.agentsDigest ?? recorded.digest))) failures.push(`data/versions.json: ${name} in ${data.current} differs from the Agent server manifest`);
   }
-  for (const name of Object.keys(current.components)) if (!(name in published.components)) failures.push(`data/versions.json: ${name} is not in the ${data.current} manifest`);
+  for (const name of [...Object.keys(published.components), ...Object.keys(agents?.components ?? {})]) if (!current.components[name]) failures.push(`data/versions.json: ${data.current} is missing component ${name}`);
+  const agentPackage = published.components.magnus?.agentPackage ?? agents?.agentPackage;
+  if (agentPackage && (agentPackage.version !== current.magnusAgent?.version || agentPackage.integrity !== current.magnusAgent?.integrity)) failures.push(`data/versions.json: the Magnus host agent of ${data.current} differs from the manifest`);
 }
 
 if (flags.has("--latest")) {
