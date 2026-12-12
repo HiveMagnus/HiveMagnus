@@ -62,6 +62,18 @@ changes, also inspect desktop and mobile captures under the ignored `output/play
 Activate the hooks once per clone with `git config core.hooksPath .githooks` after
 `bash scripts/install-gitleaks.sh`; see [CONTRIBUTING](CONTRIBUTING.md). Never use `--no-verify`.
 
+## Stable release policy
+
+These windows govern Hive products. Cloudflare Pages still deploys site changes from
+`main`. Keep private candidates out of public guides, version data and installers.
+
+- Batch routine fixes into weekly patches and features into monthly minor releases.
+  Skip empty releases. Follow SemVer for breaking changes.
+- Expedite critical security fixes and repairs for broken installation or authentication.
+  Keep all required reviews, tests, signatures and publishing approvals.
+- Merge documentation and housekeeping to `main` without cutting a release.
+- Test exact `main` commits privately without public tags or publication. Never move release tags.
+
 ## Content rules
 
 - Public repository: no credentials, personal emails, usernames, home paths, hostnames, real
