@@ -11,7 +11,7 @@
 - Optional authenticated HTTP wrapper: `@hivemagnus/emberfold-server`.
 - Hermes context-engine plugin: runs locally and reuses Hermes's configured compression model.
 
-Ardent already imports the library at its own pin: Ardent 3.10.1 and later pin `@hivemagnus/emberfold` 0.8.1 (Hive {{hm.suite}} stages Ardent {{hm.version:ardent}}; Ardent 3.8.0 to 3.10.0 pinned 0.7.0, Ardent 3.7.0 pinned 0.6.0 and Ardent 3.6.0 pinned 0.4.0), the Hermes plugin 0.2.1 pins 0.8.1, and the examples below still use 0.7.0. Installing an additional service is unnecessary for that integration; see the [Ardent guide](https://hivemagnus.com/guides/ardent.md). In [Hive](https://hivemagnus.com/guides/hive.md) 4 the optional Emberfold HTTP service runs on Agent servers, never on the Ops server: the `full` profile of the signed Agent server manifest ([`releases/agents/{{hm.suite}}.json`](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/releases/agents/{{hm.suite}}.json)) selects it and the `core` profile does not. Hive {{hm.suite}} pins it at {{hm.version:emberfold}} (since {{hm.since:emberfold}}).
+Ardent already imports the library at its own pin: Ardent 3.10.1 and later pin `@hivemagnus/emberfold` 0.8.1 (Hive {{hm.suite}} stages Ardent {{hm.version:ardent}}; Ardent 3.8.0 to 3.10.0 pinned 0.7.0, Ardent 3.7.0 pinned 0.6.0 and Ardent 3.6.0 pinned 0.4.0), and the Hermes plugin 0.2.1 pins 0.8.1. The examples below use the 0.9.0 packages. Ardent needs no separate Emberfold service; see the [Ardent guide](https://hivemagnus.com/guides/ardent.md). In [Hive](https://hivemagnus.com/guides/hive.md) 4 the optional Emberfold HTTP service runs on Agent servers, never on the Ops server: the `full` profile of the signed Agent server manifest ([`releases/agents/{{hm.suite}}.json`](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/releases/agents/{{hm.suite}}.json)) selects it and the `core` profile does not. Hive {{hm.suite}} pins it at {{hm.version:emberfold}} (since {{hm.since:emberfold}}).
 
 ## Prerequisites
 
@@ -33,7 +33,7 @@ cat > conversation.json <<'EOF'
   "budget": { "context_tokens": 16000, "output_reserve_tokens": 4000 }
 }
 EOF
-npx --package @hivemagnus/emberfold-cli@0.7.0 emberfold prepare --input conversation.json --dry-run
+npx --package @hivemagnus/emberfold-cli@0.9.0 emberfold prepare --input conversation.json --dry-run
 ```
 
 Expected result: JSON on stdout with `fits: true`, `compacted: false`, and zero protected spans verified for this input. Dry runs make no model calls and do not write output files. Diagnostics go to stderr. Exit codes are 0 success, 2 invalid input, 3 budget exhaustion, and 4 provider/tokenizer unavailable or deadline exceeded.
@@ -45,7 +45,7 @@ For real compression, supply a summarizer/provider configuration explicitly. The
 In an existing TypeScript project:
 
 ```bash
-npm install @hivemagnus/emberfold@0.7.0
+npm install @hivemagnus/emberfold@0.9.0
 ```
 
 The repository's minimal API example:
@@ -90,16 +90,16 @@ Setup has separate dependency and configuration/model-check consent steps; if th
 
 ## Full instructions
 
-- [API contracts](https://github.com/HiveMagnus/Emberfold/blob/main/contracts/openapi.json)
-- [Operations and provider setup](https://github.com/HiveMagnus/Emberfold/blob/main/docs/OPERATIONS.md)
-- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/main/integrations/emberfold-hermes/README.md)
-- [Preservation and security](https://github.com/HiveMagnus/Emberfold/blob/main/SECURITY.md)
-- [Repository instructions](https://github.com/HiveMagnus/Emberfold/blob/main/AGENTS.md)
+- [API contracts](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/contracts/openapi.json)
+- [Operations and provider setup](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/docs/OPERATIONS.md)
+- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/integrations/emberfold-hermes/README.md)
+- [Preservation and security](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/SECURITY.md)
+- [Repository instructions](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/AGENTS.md)
 
 ## Source review
 
 Reviewed 2026-11-05 against tag `v0.2.1`, commit `f97b7eec1083cbbab79361f6360b8b8412f50bc9`: [README](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/README.md), [CLI package manifest](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/packages/cli/package.json), and [Node requirements](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/package.json). Core, CLI and server `0.2.1` are on npm as `latest`, and core and CLI are pinned intentionally. The CLI invocation uses the published package's `emberfold` executable with the documented `prepare --input ... --dry-run` arguments; run with `0.2.1`, the synthetic example above exits 0 with the expected result and output identical to `0.1.0`. Follow current docs for later versions. License: Apache-2.0.
 
-Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, the Emberfold HTTP service runs on Agent servers, in the `full` profile of the Agent server manifest. Emberfold 0.9.0 adds the suite audit export `GET /v1/audit/export`, which is off until Oathweave is configured, and rebuilds the image on Node.js 26.15.0. The Hermes section now follows plugin 0.2.1. [Tagged release notes](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/CHANGELOG.md).
+Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, the Emberfold HTTP service runs on Agent servers, in the `full` profile of the Agent server manifest. Emberfold 0.9.0 adds the suite audit export `GET /v1/audit/export`, which is off until Oathweave is configured, and rebuilds the image on Node.js 26.15.0. The Hermes section now follows plugin 0.2.1. On 2026-12-12 the CLI and library examples moved to 0.9.0, after the synthetic dry run gave the same result with CLI 0.9.0. [Tagged release notes](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/CHANGELOG.md).
 
 Earlier release records for this guide are kept in the site repository's [emberfold release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/emberfold.md); what each Emberfold release changed is in its [changelog](https://github.com/HiveMagnus/Emberfold/blob/main/CHANGELOG.md).

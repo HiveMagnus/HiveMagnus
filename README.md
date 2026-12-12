@@ -20,7 +20,7 @@ After `npm run build`, `npm run check:browser` serves the build with the Vite pr
 
 Ten product sections show areas of HiveXUI, the single browser UI. Magnus and Cindertrace have switchable captures. Ardent is headless and is illustrated by a clearly labeled Magnus mission-control capture; Emberfold shows its verified CLI excerpt. Lucent and Ardent Project Studio have no capture yet and show labelled drawings of Lucent's four modes and Studio's four areas. Every section says how to use the product without the rest of the suite, or how it joins an installation. All products remain visible while scrolling, and `#interface-PROJECT`, `#interfaces`, `#uses`, `#paths` and legacy `#security` links remain supported. The footer links the GitHub account and npm publisher profile.
 
-Regenerate captures with `scripts/capture-hivexui.mjs` against a disposable seeded installation. See [media provenance](docs/media.md) for screenshot sources, the drawn figures and the verified CLI example. Font licenses are included in `public/licenses/`.
+Regenerate captures with `scripts/capture-hivexui-editions.spec.ts` in a HiveXUI checkout at the pinned tag, and the social preview with `scripts/render-og.mjs`. See [media provenance](docs/media.md) for screenshot sources, the drawn figures and the verified CLI example. Font licenses are included in `public/licenses/`.
 
 ## Agent documentation
 
