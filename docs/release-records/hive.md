@@ -136,3 +136,11 @@ Release update, 2026-12-02: [Hive 3.22.0](https://github.com/ChefTaco/hive/relea
 - **3.21.3** updates Magnus to 4.3.3 and rebuilds the product and datastore images. It includes the fixes from 3.21.2, which was tagged but never published.
 - **3.21.1** refreshes the agent-dependency report during setup and doctor checks.
 - **3.21.0** pins Magnus 4.3.0, which stages Ardent 3.8.4 and reviews Lucent 0.3.0. HiveXUI 0.20.0 follows active Cognitive Lab runs and offers **Restart profile** after settings changes. Oathweave 2.9.1, Emberpath 2.13.1, Embermend 0.7.1, Cindertrace 0.12.1 and ingress 2.0.8 are security rebuilds. The release also fixes guided setup and restores the `hive` command after an upgrade from 3.20.2. No product migrates data. See [Upgrade](https://hivemagnus.com/guides/hive.md#upgrade) and [Suite 3.21.0](https://github.com/ChefTaco/hive/blob/v3.22.0/UPGRADING.md#suite-3210-lucent-030-and-guided-setup-fixes).
+
+Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). The suite updates compact-token verifiers together, adds paging indexes for selected Embermend and ChatterMost installations, and fixes catalog drift after same-version image rebuilds. [Tagged release notes](https://github.com/HiveMagnus/Hive/blob/v3.25.0/CHANGELOG.md).
+
+Recent-release summary moved from the guide on 2026-12-11:
+
+- **3.25.0** Coordinates compact access-token support between Oathweave and the pinned verifiers. Embermend and ChatterMost index paged history when installed. Registry 1.8.3 fixes false catalog drift when an image was rebuilt under the same version.
+- **3.24.0** Moves growing controller and Registry payloads through files and lets backup pruning remove migration copies already covered by verified backups.
+- **3.23.0 to 3.23.3** Add the Oathweave key store and signed backup exports, adopt existing HiveMem identities for renewal, and keep status and doctor working with a large product catalog.

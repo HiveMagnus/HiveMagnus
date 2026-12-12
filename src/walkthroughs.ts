@@ -72,10 +72,10 @@ export const demos: Record<DemoId, Demo> = {
     kicker: "Suite installer",
     title: "The install, one step at a time",
     intro:
-      `The one-line installer runs these steps for you from a release tag: it clones the newest signed release into <code>~/.local/share/hive/releases</code>, verifies it against the publisher key it pins and opens guided setup. Follow them by hand to prepare a host yourself or to see what each one does. Hive's Bash controller installs what a signed release lists and refuses anything it cannot verify. Use the <a href="${HIVE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">latest published suite release</a> or choose an exact version. Choose the core, full or custom profile; inference stays external and Hive only verifies endpoints.`,
+      `Hive 4 installs an Ops server first, then one or more Agent servers that join it. Each has its own signed manifest and its own HTTPS origin. The one-line installers run these steps for you from a release tag: each clones the newest signed release into <code>~/.local/share/hive/releases</code>, verifies it against the publisher key it pins and opens guided setup. Follow them by hand to prepare a host yourself or to see what each one does. Hive's Bash controller installs what a signed release lists and refuses anything it cannot verify. Use the <a href="${HIVE_RELEASE_URL}" target="_blank" rel="noopener noreferrer">latest published suite release</a> or choose an exact version. Inference stays external and Hive only verifies endpoints.`,
     requires: [
       "Ubuntu 22.04 or 24.04, or Debian 12 or 13, on amd64 or arm64, with sudo",
-      "2 CPUs, 4 GB of memory and 20 GB of disk for the full profile",
+      "2 CPUs, 4 GB of memory and 20 GB of disk on each server",
       "A DNS name for the browser address, with a certificate from Tailscale, your own CA or an ACME client",
       "Setup run as UID 1000 (usually the first account) or with sudo",
     ],
@@ -99,20 +99,26 @@ export const demos: Record<DemoId, Demo> = {
         note: "Check your own files the way the installer will with <code>./scripts/console-certificate.sh check --cert FILE --key FILE --name NAME</code>.",
       },
       {
-        title: "Start setup",
-        text: "Use latest to select the published stable release, or replace it with an exact version. The launcher reports the version, verifies the signature, then asks for the installation name, directory, host, HTTPS origin, profile, bind address and certificate files. With Tailscale, enter <code>tailscale</code> as the bind address to use the tailnet address. It never asks for a password on the command line. A setup that stopped after writing its configuration offers to continue with it.",
-        code: "./hive.sh --release latest",
-        note: `For example, <code>./hive.sh --release ${HIVE_SUITE_VERSION}</code> chooses that version. Use the matching release checkout for lifecycle commands and certificate renewal. If the launcher downloads one, it prints that retained path; otherwise keep using this checkout. Keep that directory. The signed services run as UID/GID 1000 (HiveXUI as 101).`,
+        title: "Set up the Ops server",
+        text: "Use latest to select the published stable release, or replace it with an exact version. The launcher reports the version, verifies the signature, then asks for the installation name, directory, host, HTTPS origin, bind address and certificate files, a public CA certificate that validates the console certificate, and the networks allowed to reach it. With Tailscale, enter <code>tailscale</code> as the bind address to use the tailnet address. It never asks for a password on the command line. A setup that stopped after writing its configuration offers to continue with it.",
+        code: "./hive.sh install --kind ops --release latest",
+        note: `For example, <code>./hive.sh install --kind ops --release ${HIVE_SUITE_VERSION}</code> chooses that version. Use the matching release checkout for lifecycle commands and certificate renewal. If the launcher downloads one, it prints that retained path; otherwise keep using this checkout. Keep that directory. The signed services run as UID/GID 1000 (HiveXUI as 101).`,
+      },
+      {
+        title: "Join an Agent server",
+        text: "In HiveXUI Ops, open Agent servers and create a one-time join token. On the Agent server host, run the installer with the tenant ID, the Ops address, the public Ops CA certificate and the token. It prints the fingerprint of the new server's key and waits. Approve that exact fingerprint on Ops; only then do the products start.",
+        code: "./hive.sh install --kind agents --release latest",
+        note: "Compare the fingerprint the installer prints with the one Ops lists before you approve it. Then give each person a role on that server under Access. The installer offers to enroll the server's Magnus host agent with a token Ops issues for this server. Agent profiles run on Agent servers, never on Ops.",
       },
       {
         title: "Review the plan",
         text: "Setup shows a plan and applies it only after you confirm. To repeat or automate it, keep the installation JSON and run the same reviewed configuration. Planning does not contact hosts, and retries check the exact inputs.",
         code: "./hive.sh plan --config installation.json\n./hive.sh install --config installation.json",
-        note: "Run these from the matching release checkout, with the installation file setup created. That keeps planning and applying on the same exact version. Secrets and identities are generated once into protected files. Existing data, configuration and model resources are never silently adopted or overwritten. Some upgrades need <code>--allow-migrations</code>, such as every upgrade from a release before 3.14.0; see the guide and the compatibility matrix.",
+        note: "Run these from the matching release checkout, with the installation file setup created. That keeps planning and applying on the same exact version. Secrets and identities are generated once into protected files. Existing data, configuration and model resources are never silently adopted or overwritten. Some upgrades need <code>--allow-migrations</code>, such as an Ops server upgrade from Hive 4.0.3 or earlier to 4.0.5 or later; see the guide and the compatibility matrix. An existing Hive 3 installation moves to Hive 4 by the split migration from 3.25.9, not by an upgrade.",
       },
       {
         title: "Open HiveXUI",
-        text: "Visit the HTTPS origin you configured and sign in on Oathweave's page, with a passkey or your password and MFA code; re-authentication before a sensitive action goes there too. HiveXUI shows a section for each product in this installation, so a core install has no Magnus, Cindertrace or ChatterMost section.",
+        text: "Visit the HTTPS origin you configured and sign in on Oathweave's page, with a passkey or your password and MFA code; re-authentication before a sensitive action goes there too. Each server has its own HiveXUI: the Ops console shows the Ops products, and an Agent server's console shows the products installed on that server.",
         code: "https://hive.example.com/",
         kind: "address",
         note: "The install ends by naming the HTTPS origin and the sign-in file: a fresh install stores the initial username and password in <code>/opt/hive/config/initial-credentials.env</code> on the identity host. <code>sudo ./scripts/console-certificate.sh schedule --config FILE</code> renews a Tailscale certificate weekly through <code>hive.sh tls-refresh</code>. An installation moved over with <code>hive.sh migrate-native</code> keeps its accounts and sets the administrator password once with a reset token; see the guide. Then create your own administrator in Oathweave with the IAM Administrator role and run <code>./hive.sh admin-access setup</code> to give it access to each installed product. <code>./hive.sh status --config installation.json</code> reports what is running and lists the setup steps still pending, which HiveXUI also shows to administrators.",
@@ -126,7 +132,7 @@ export const demos: Record<DemoId, Demo> = {
     kicker: "Fleet manager",
     title: "Start with one host",
     intro:
-      "Hive's full profile adds Magnus as the fleet section of HiveXUI, at /fleet. To run Magnus without Hive, this published installer sets up the server and its own Next.js console on a single host, then gives you a path to add managed nodes.",
+      "A Hive Ops server runs Magnus as the fleet section of HiveXUI, at /fleet. To run Magnus without Hive, this published installer sets up the server and its own Next.js console on a single host, then gives you a path to add managed nodes.",
     requires: [
       "Linux with systemd",
       "Node.js 24.22.3+ or 26.13.1+",

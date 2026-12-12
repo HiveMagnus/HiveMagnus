@@ -28,6 +28,8 @@ const names = {
   chattermost: "ChatterMost", "chattermost-postgres": "ChatterMost PostgreSQL", emberfold: "Emberfold HTTP service", ardentstudio: "Ardent Project Studio",
 };
 const label = key => names[key] ?? key;
+const servers = { ops: "Ops", agents: "Agent", both: "Ops and Agent" };
+const major = version => version.split(".")[0];
 const upgradingLink = (data, release) => release.upgrading ? `${hiveRepo}/blob/v${data.current}/UPGRADING.md#${release.upgrading}` : null;
 
 /** Rules whose boundary lies in (from, to]: an upgrade from `from` to `to` crosses them. */
@@ -49,16 +51,17 @@ export function compatibilityMarkdown(data) {
   lines.push("# Hive:Magnus compatibility matrix", "");
   lines.push("> Which product versions and image digests each signed Hive suite release pins, and what an upgrade between releases needs.", "");
   lines.push(`[Agent index](${origin}/llms.txt) · [Hive guide](${origin}/guides/hive.md) · [Hive releases](${hiveRepo}/releases) · [UPGRADING](${hiveRepo}/blob/v${data.current}/UPGRADING.md)`, "");
-  lines.push(`This page is generated from the signed release manifests (\`releases/X.Y.Z.json\` at each Hive tag), whose Ed25519 signatures were verified against the publisher key at the same tag. Every product in a release is pinned by a multi-architecture image digest (linux/amd64 and linux/arm64); the Magnus host agent is pinned by npm integrity, and the Ardent version is the one that agent's \`npm-shrinkwrap.json\` stages. Install a release only through \`hive.sh\`, which verifies the manifest itself. The site's guides are reviewed against Hive ${data.current}.`, "");
+  lines.push(`This page is generated from the signed release manifests (\`releases/X.Y.Z.json\` at each Hive tag; from Hive 4 that is the Ops server manifest, and \`releases/agents/X.Y.Z.json\` is the Agent server manifest), whose Ed25519 signatures were verified against the publisher key at the same tag. Every product in a release is pinned by a multi-architecture image digest (linux/amd64 and linux/arm64); the Magnus host agent is pinned by npm integrity, and the Ardent version is the one that agent's \`npm-shrinkwrap.json\` stages. Install a release only through \`hive.sh\`, which verifies the manifest itself. The site's guides are reviewed against Hive ${data.current}.`, "");
 
   lines.push(`## Current release: ${data.current}`, "");
-  lines.push(`[Hive ${data.current}](${hiveRepo}/releases/tag/v${data.current}), published ${current.published}, tag commit \`${current.commit}\`, manifest SHA-256 \`${current.manifestSHA256}\`, controller \`${current.controllerSHA256}\`.`, "");
-  lines.push("| Component | Version | Pinned since | Image digest |", "| --- | --- | --- | --- |");
+  lines.push(`[Hive ${data.current}](${hiveRepo}/releases/tag/v${data.current}), published ${current.published}, tag commit \`${current.commit}\`, ${current.agentsManifestSHA256 ? `Ops manifest SHA-256 \`${current.manifestSHA256}\`, Agent server manifest SHA-256 \`${current.agentsManifestSHA256}\`` : `manifest SHA-256 \`${current.manifestSHA256}\``}, controller \`${current.controllerSHA256}\`.`, "");
+  const split = Boolean(current.agentsManifestSHA256);
+  lines.push(`| Component |${split ? " Server |" : ""} Version | Pinned since | Image digest |`, `| --- |${split ? " --- |" : ""} --- | --- | --- |`);
   for (const [key, component] of Object.entries(current.components).sort(([a], [b]) => label(a).localeCompare(label(b)))) {
-    lines.push(`| ${label(key)} | ${component.version} | ${since(key)} | \`${component.digest}\` |`);
+    lines.push(`| ${label(key)} |${split ? ` ${servers[component.server]} |` : ""} ${component.version} | ${since(key)} | \`${component.digest}\`${component.agentsDigest ? ` (Ops), \`${component.agentsDigest}\` (Agent)` : ""} |`);
   }
-  if (current.magnusAgent) lines.push(`| Magnus host agent \`${current.magnusAgent.name}\` | ${current.magnusAgent.version} | ${since("magnus-agent")} | npm \`${current.magnusAgent.integrity}\` |`);
-  if (current.ardent) lines.push(`| Ardent, staged by the host agent | ${current.ardent} | ${since("ardent")} | in the agent's lock |`);
+  if (current.magnusAgent) lines.push(`| Magnus host agent \`${current.magnusAgent.name}\` |${split ? " every managed host |" : ""} ${current.magnusAgent.version} | ${since("magnus-agent")} | npm \`${current.magnusAgent.integrity}\` |`);
+  if (current.ardent) lines.push(`| Ardent, staged by the host agent |${split ? " Agent |" : ""} ${current.ardent} | ${since("ardent")} | in the agent's lock |`);
   lines.push("");
   const initDigests = Object.entries(current.components).filter(([, component]) => component.initializationDigest);
   if (initDigests.length) lines.push(`Initialization images that differ from the service image: ${initDigests.map(([key, component]) => `${label(key)} \`${component.initializationDigest}\``).join("; ")}.`, "");
@@ -78,9 +81,9 @@ export function compatibilityMarkdown(data) {
   lines.push(`| Release | Published | ${columns.map(([, title]) => title).join(" | ")} | Upgrade from previous |`, `| --- | --- | ${columns.map(() => "---").join(" | ")} | --- |`);
   published.forEach((release, index) => {
     const previous = published[index + 1];
-    const rules = previous ? crossedRules(data, previous.version, release.version) : [];
+    const rules = previous && major(previous.version) === major(release.version) ? crossedRules(data, previous.version, release.version) : [];
     const link = upgradingLink(data, release);
-    const upgrade = !previous ? "—" : rules.length ? `from ${previous.version}: flag for ${rules.map(rule => rule.appliesTo).join("; ")}` : `from ${previous.version}: no flag`;
+    const upgrade = !previous ? "—" : rules.length ? `from ${previous.version}: flag for ${rules.map(rule => rule.appliesTo).join("; ")}` : major(previous.version) !== major(release.version) ? `from ${previous.version}: split migration, not an in-place upgrade` : `from ${previous.version}: no flag`;
     lines.push(`| ${link ? `[${release.version}](${link})` : release.version} | ${release.published} | ${columns.map(([key]) => pinnedVersion(release, key) ?? "—").join(" | ")} | ${upgrade} |`);
   });
   lines.push("");
@@ -90,9 +93,9 @@ export function compatibilityMarkdown(data) {
   for (const release of published) {
     const link = upgradingLink(data, release);
     lines.push(`### ${release.version}`, "");
-    lines.push(`Published ${release.published}; tag commit \`${release.commit}\`; manifest SHA-256 \`${release.manifestSHA256}\`; controller \`${release.controllerSHA256}\`.${link ? ` [Upgrade notes](${link}).` : ""}`, "");
+    lines.push(`Published ${release.published}; tag commit \`${release.commit}\`; ${release.agentsManifestSHA256 ? `Ops manifest SHA-256 \`${release.manifestSHA256}\`; Agent server manifest SHA-256 \`${release.agentsManifestSHA256}\`` : `manifest SHA-256 \`${release.manifestSHA256}\``}; controller \`${release.controllerSHA256}\`.${link ? ` [Upgrade notes](${link}).` : ""}`, "");
     lines.push("| Component | Version | Digest |", "| --- | --- | --- |");
-    for (const [key, component] of Object.entries(release.components).sort(([a], [b]) => label(a).localeCompare(label(b)))) lines.push(`| ${label(key)} | ${component.version} | \`${component.digest}\` |`);
+    for (const [key, component] of Object.entries(release.components).sort(([a], [b]) => label(a).localeCompare(label(b)))) lines.push(`| ${label(key)}${component.server ? ` (${servers[component.server]})` : ""} | ${component.version} | \`${component.digest}\`${component.agentsDigest ? ` (Ops), \`${component.agentsDigest}\` (Agent)` : ""} |`);
     if (release.magnusAgent) lines.push(`| Magnus host agent | ${release.magnusAgent.version} | npm \`${release.magnusAgent.integrity}\` |`);
     if (release.ardent) lines.push(`| Ardent (staged) | ${release.ardent} | in the agent's lock |`);
     lines.push("");

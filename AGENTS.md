@@ -20,7 +20,8 @@ it does not ship any of them. Each product's own repository is the source of tru
   `scripts/install-script.test.mjs` tests it against a local repository of signed synthetic
   releases, with stub `git` and `curl`.
 - `data/versions.json`: the one source of version facts, generated from the signed Hive release
-  manifests by `scripts/sync-versions.mjs`: every 3.x release with its pinned versions, digests,
+  manifests by `scripts/sync-versions.mjs`: every release from 3.0.0 with its pinned versions, digests
+  (for Hive 4, from both the Ops and the Agent server manifest, with the server of each component),
   staged Ardent and publication date, the reviewed release (`current`), and hand-written upgrade
   rules and notes.
 - `vite.config.mjs`: fills the `{{hm.*}}` version tokens in the Markdown and text docs, generates
