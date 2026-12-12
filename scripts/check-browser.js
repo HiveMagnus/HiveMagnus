@@ -80,8 +80,8 @@ async function checkBrowser(page) {
   }
   assert(await page.locator(".install-section").textContent().then(t => t.includes("Docker Engine") && t.includes("TLS certificate") && t.includes("join token") && t.includes("only when you agree") && t.includes("fingerprint")), "Prerequisites, consent, joining and approval are explained");
   assert(await page.locator(".after-install li").count() === 3, "Three steps after the install");
-  assert(await page.locator(".after-install").textContent().then(t => t.includes("admin-access setup") && t.includes("Access")), "After-install names the documented commands");
-  assert(await page.locator("#install-3x").textContent().then(t => t.includes("3.25.9") && t.includes("Split migration guide")), "Hive 3 installations are pointed to the split migration");
+  assert(await page.locator(".after-install").textContent().then(t => t.includes("bootstrap account") && t.includes("Access") && !t.includes("admin-access")), "After-install names the bootstrap sign-in and per-server access");
+  assert(await page.locator("#install-3x").textContent().then(t => t.includes("3.25.9") && t.includes("Split migration guide") && !t.includes("4.1")), "Hive 3 installations are pointed to the split migration, with no claim about a later release");
   assert(await page.locator(".platforms").textContent().then(t => /Linux/.test(t) && /macOS.*coming/.test(t) && /Windows.*coming/.test(t)), "Platform availability");
   assert(await page.locator(".dev-pieces li").count() === 8, "Eight developer building blocks, including HiveCommon and canvas-word");
   assert(await page.locator(".build-section").textContent().then(t => t.includes("@hivemagnus/ardent") && t.includes("custom")), "Developer section names packages and the custom profile");

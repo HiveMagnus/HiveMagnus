@@ -116,7 +116,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "Magnus", how: "approved host deployment execution" },
       { to: "Agents", how: "authenticated manifests and immutable archive distribution" },
     ],
-    alone: { label: "In the suite", text: "Part of Hive's core profile, as a digest-pinned image with its screens in HiveXUI." },
+    alone: { label: "In the suite", text: "On every Agent server, as a digest-pinned image with its screens in Hive:Magnus Agents." },
   },
   emberfold: {
     name: "Emberfold",
@@ -136,7 +136,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "Ardent",
     role: "Agent runtime · tasks · tools",
     job: "A durable runtime where your agents do their work",
-    detail: `A headless agent runtime with durable tasks, typed tools, scheduled jobs and a task journal. Run it on its own or let Magnus manage it. In Hive 4 its profiles run on Agent servers, beside the products they use, and on other nodes bound to an Agent server; the Ops server refuses them. It uses a pinned Emberfold library for context fitting, can connect to HiveMem and ChatterMost, and takes plugins such as Lucent. Hive ${HIVE_SUITE_VERSION} ships no Ardent container: the Magnus host agent stages the pinned package, Magnus installs it, and <code>hive.sh ardent setup</code> creates a first assistant profile through Magnus.`,
+    detail: `A headless agent runtime with durable tasks, typed tools, scheduled jobs and a task journal. Run it on its own or let Magnus manage it. In Hive 4 its profiles run on Agent servers, beside the products they use, and on other nodes bound to an Agent server; the Ops server refuses them. It uses a pinned Emberfold library for context fitting, can connect to HiveMem and ChatterMost, and takes plugins such as Lucent. Hive ${HIVE_SUITE_VERSION} ships no Ardent container: the Magnus host agent stages the pinned package, Magnus installs it, and you create a profile with New Agent in Hive:Magnus Ops.`,
     href: "https://github.com/HiveMagnus/Ardent",
     guide: "/guides/ardent.md",
     connections: [
@@ -180,7 +180,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "Lucent", how: "the Cognitive Lab area, through Magnus's allow-listed relay" },
       { to: "Oathweave", how: "sign-in and scoped project, template and review permissions" },
     ],
-    alone: { label: "On the Ops server", code: "./hive.sh add ardentstudio", text: "An optional product of the Ops server. Guided setup offers it, and this adds it to a running Ops installation." },
+    alone: { label: "On the Ops server", text: "An optional product of the Ops server. Guided setup installs the Ops server without it; an installation split from Hive 3 keeps its Studio." },
   },
   magnus: {
     name: "Magnus",
@@ -217,21 +217,21 @@ export const projects: Record<ProjectId, Project> = {
       { to: "External inference", how: "approved Codex or Claude local CLI, llama.cpp, or OpenAI-compatible model endpoint" },
       { to: "Cindertrace / ChatterMost / HiveMem / HiveSkills", how: "optional context and notifications" },
     ],
-    alone: { label: "On the Ops server", text: "An optional product of the Ops server, which requires its Magnus. Choose it in guided setup; it is off by default." },
+    alone: { label: "On the Ops server", text: "An optional product of the Ops server, which requires its Magnus. Guided setup installs the Ops server without it; an installation split from Hive 3 keeps its Embermend." },
   },
   cindertrace: {
     name: "Cindertrace",
     role: "Security · cases · evidence",
     job: "Turns security observations into an investigation",
     detail:
-      "Correlated cases, hashed evidence, investigations, policies and audit. In Hive 4 it is an optional product of the Ops server and a section of Hive:Magnus Ops; its collector pulls audit records from Agent servers, and nothing on an Agent server pushes to it. It also runs on its own with its local administrator sign-in, served through HiveXUI in local mode, then optionally connects Magnus fleet context and approved response. A separate disposable lab lets people and agents revise an investigation as evidence arrives.",
+      "Correlated cases, hashed evidence, investigations, policies and audit. In Hive 4 it is an optional product of the Ops server and a section of Hive:Magnus Ops; its collector can pull audit records from Agent servers, which do not push to it. It also runs on its own with its local administrator sign-in, served through HiveXUI in local mode, then optionally connects Magnus fleet context and approved response. A separate disposable lab lets people and agents revise an investigation as evidence arrives.",
     href: "https://github.com/HiveMagnus/Cindertrace",
     guide: "/guides/cindertrace.md",
     connections: [
       { to: "HiveXUI", how: "the suite's security section, using resource tokens" },
       { to: "Oathweave / Emberpath", how: "optional sign-in and scoped identity and routing security metadata" },
       { to: "Magnus", how: "optional fleet context and execution of explicitly approved host responses" },
-      { to: "Agent servers", how: "the collector pulls their audit records" },
+      { to: "Agent servers", how: "the collector can pull their audit records" },
       { to: "Configured sources", how: "signed observations from endpoint, network, identity, and application adapters" },
     ],
     alone: { label: "On its own", code: "npm run init && docker compose up --build -d", text: "From a clone at a release tag: its API, datastores and HiveXUI in local mode, with a local administrator." },
@@ -245,7 +245,7 @@ export const projects: Record<ProjectId, Project> = {
     href: "https://github.com/HiveMagnus/ChatterMost",
     guide: "/guides/chattermost.md",
     connections: [
-      { to: "HiveXUI", how: "an explicitly linked identity exchanged for a short native session" },
+      { to: "HiveXUI", how: "sign-in through Ops, exchanged for a short native chat session" },
       { to: "Hermes Agent", how: "documented setup through its Mattermost gateway" },
       { to: "Ardent", how: "optional Mattermost channel, configured in the Ardent profile" },
     ],
@@ -261,7 +261,7 @@ export function isProjectId(value: string | undefined): value is ProjectId {
 export type Layer = { id: string; title: string; lede: string; products: [ProjectId, ...ProjectId[]] };
 export const sharedLayer: Layer = { id: "both", title: "On both servers", lede: "Hive installs and upgrades each server, and HiveXUI is its browser UI, in one edition for each kind.", products: ["hive", "hivexui"] };
 export const layers: [Layer, ...Layer[]] = [
-  { id: "ops", title: "The Ops server", lede: "One per tenant, reached by operators only. Identity, the fleet, security and team projects. It never runs agents.", products: ["oathweave", "magnus", "cindertrace", "embermend", "ardentstudio"] },
+  { id: "ops", title: "The Ops server", lede: "One per tenant. Identity, the fleet, security and team projects. Its console is for operators, and it never runs agents.", products: ["oathweave", "magnus", "cindertrace", "embermend", "ardentstudio"] },
   { id: "agents", title: "The Agent servers", lede: "As many as you need, each joined to the Ops server. Models, memory, skills, context and chat, and the agents that use them.", products: ["emberpath", "hivemem", "hiveskills", "emberfold", "chattermost", "ardent", "lucent"] },
 ];
 export const projectOrder: ProjectId[] = [sharedLayer, ...layers].flatMap(layer => layer.products);
@@ -317,7 +317,7 @@ export const deployments: [Deployment, Deployment] = [
     count: "One per tenant",
     summary: "Where you sign in and run the fleet. Install it first.",
     runs: ["Oathweave, the tenant's only sign-in", "Magnus, for the fleet and agent profiles", "The Hive Registry of every server", "Optional: Cindertrace, Embermend, Ardent Project Studio"],
-    never: "Never runs agents. Reached by operators only.",
+    never: "Never runs agents. Its console is for operators.",
     scriptUrl: opsUrl,
     command: `curl -fsSL ${opsUrl} | bash`,
     ways: way("ops", opsUrl, `curl -fsSL ${opsUrl} | bash`),
@@ -348,14 +348,14 @@ export const deployments: [Deployment, Deployment] = [
   },
 ];
 export const afterInstall: { title: string; text: string; code?: string }[] = [
-  { title: "Sign in on Ops", text: "Open Hive:Magnus Ops at its HTTPS address. Create your own administrator in Oathweave, then give it access to the installed products. Each Agent server's UI signs you in with the same Ops account.", code: "./hive.sh admin-access setup" },
+  { title: "Sign in on Ops", text: "Open Hive:Magnus Ops at its HTTPS address and sign in with the bootstrap account you named during setup. Add a passkey or an authenticator app, then create an account for each person. Each Agent server's UI sends you to Ops to sign in, with the same account." },
   { title: "Give people a role", text: "In <strong>Access</strong> on Hive:Magnus Ops, give each person the role they should have on each Agent server. Access is granted server by server." },
-  { title: "Keep each server current", text: "Upgrade, back up and rehearse restores for each server on its own schedule with <code>hive.sh</code>. An Ops server accepts Agent servers of the same major version." },
+  { title: "Keep each server current", text: "Upgrade, back up and rehearse restores for each server on its own schedule with <code>hive.sh</code>. Upgrading one server does not upgrade the others." },
 ];
 export const coming3x = {
   title: "Already running Hive 3?",
-  text: "Upgrade to Hive 3.25.9 first. The split migration then rehearses on a restored copy of a full backup and turns the installation into an Ops server and an Agent server on the same machine, already joined. Sign-ins, the console address and node agents stay as they were. Moving the Agent server to a machine of its own, which is what isolates it, is planned for Hive 4.1.",
-  href: "https://github.com/HiveMagnus/Hive/blob/v4.0.1/deployment/SPLIT_MIGRATION.md",
+  text: "Upgrade to Hive 3.25.9 first. The split migration rehearses on a restored copy of a stopped backup, then turns the installation into an Ops server and a joined Agent server. The Ops server keeps the original address, accounts and passkeys. Node agents keep working through temporary routes until you point them at the Agent server. Two servers on one machine are not isolated from each other; that takes separate machines. From Hive 4.0.2, a new Agent server on another machine can take over a Hive 3 installation's Emberpath and HiveMem stores after review.",
+  href: `https://github.com/HiveMagnus/Hive/blob/v${HIVE_SUITE_VERSION}/deployment/SPLIT_MIGRATION.md`,
 };
 
 export type DevPiece = { code: string; title: string; text: string; href: string; label: string };
