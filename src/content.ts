@@ -224,7 +224,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Security · cases · evidence",
     job: "Turns security observations into an investigation",
     detail:
-      "Correlated cases, hashed evidence, investigations, policies and audit. In Hive 4 it is an optional product of the Ops server and a section of Hive:Magnus Ops; its collector can pull audit records from Agent servers, which do not push to it. It also runs on its own with its local administrator sign-in, served through HiveXUI in local mode, then optionally connects Magnus fleet context and approved response. A separate disposable lab lets people and agents revise an investigation as evidence arrives.",
+      "Correlated cases, hashed evidence, investigations, policies and audit. In Hive 4 it is an optional product of the Ops server and a section of Hive:Magnus Ops; its collector can read audit records from Agent servers, though Hive does not set up its managed collector to do so. It also runs on its own with its local administrator sign-in, served through HiveXUI in local mode, then optionally connects Magnus fleet context and approved response. A separate disposable lab lets people and agents revise an investigation as evidence arrives.",
     href: "https://github.com/HiveMagnus/Cindertrace",
     guide: "/guides/cindertrace.md",
     connections: [
@@ -370,49 +370,50 @@ export const developerPieces: DevPiece[] = [
   { title: "A DOCX codec", code: "npm i @hivemagnus/canvas-word-codec", text: "Convert DOCX to a validated Word exchange document and back, headless; its sibling engine renders and edits it on a canvas (MIT forks of canvas-editor).", href: "https://github.com/HiveMagnus/canvas-word#readme", label: "canvas-word README" },
 ];
 
-// Real synthetic captures from HiveXUI, the single browser UI, and drawn figures for the products without one.
-export type Capture = { label: string; file: string; alt: string };
+// Real HiveXUI captures with synthetic data, from the edition of the server the screen is on, and drawn
+// figures for the products without one. `edition` is Ops unless it says Agents.
+export type Capture = { label: string; file: string; alt: string; edition?: "Ops" | "Agents" };
 export type Area = { title: string; copy: string; points: string[]; captures: Capture[]; extra?: string };
 const fleetCaptures: [Capture, Capture, Capture] = [
-  { label: "Overview", file: "fleet-overview", alt: "HiveXUI fleet overview with a radar of nineteen synthetic nodes, gauges and recent commands" },
-  { label: "Fleet map", file: "fleet-map", alt: "HiveXUI fleet map showing synthetic nodes grouped by documentation subnet" },
-  { label: "Mission control", file: "fleet-mission", alt: "HiveXUI mission control showing fleet posture, dependency health and synthetic fleet figures" },
+  { label: "Overview", file: "fleet-overview", alt: "HiveXUI Ops fleet overview with a radar of fourteen synthetic nodes, gauges and recent commands" },
+  { label: "Fleet map", file: "fleet-map", alt: "HiveXUI Ops fleet map showing fourteen synthetic nodes grouped by documentation subnet" },
+  { label: "Mission control", file: "fleet-mission", alt: "HiveXUI Ops mission control showing fleet posture, dependency health and synthetic fleet figures" },
 ];
 export const areas: Record<ProjectId, Area> = {
   hive: {
-    captures: [{ label: "Installation", file: "hive-overview", alt: "HiveXUI installation overview showing seven synthetic products passing their readiness checks" }],
+    captures: [{ label: "Installation", file: "hive-overview", alt: "HiveXUI Ops server overview listing two joined synthetic Agent servers and its products passing their readiness checks" }],
     title: "Two installers in. Signed releases after.",
     copy: "A Bash controller with no Node or Python runtime of its own. It installs the Ops server or an Agent server from that kind's signed manifest, joins Agent servers to their Ops server, then plans, upgrades, backs up and rehearses restores for each one.",
     points: ["One release version, one signed manifest for each kind", "Join, suspend, revoke or leave an Agent server", "Backups, restore rehearsals and rollback for each server"],
-    extra: '<p class="interface-limit">The image is Hive\'s section of HiveXUI, which checks that each installed product answers. The Hive Registry has no screen there. Use <code>hive.sh registry</code>, or the read-only lookups at <code>/api/registry</code>.</p>',
+    extra: '<p class="interface-limit">The image is Hive\'s section of HiveXUI on the Ops server, which lists the joined Agent servers and checks that each of its products answers. The Hive Registry has no screen there. Use <code>hive.sh registry</code>, or the read-only lookups at <code>/api/registry</code>.</p>',
   },
   hivexui: {
-    captures: [{ label: "Command palette", file: "palette", alt: "HiveXUI command palette listing screens across products" }],
+    captures: [{ label: "Command palette", file: "palette", alt: "HiveXUI Ops command palette listing screens across the Ops server's products" }],
     title: "One shell. Your own credentials.",
     copy: "Press Ctrl or Cmd + K to reach any screen you can use. Sections appear only for installed products, in a dark or a light theme that follows your system.",
     points: ["No backend, database access or signing keys", "Access tokens stay in memory", "Each call goes to the owning product's API"],
     extra: '<p class="interface-limit">HiveXUI\'s README tracks the workflows still under acceptance. Synthetic screenshots do not establish backend authorization or workflow parity.</p>',
   },
   oathweave: {
-    captures: [{ label: "Users", file: "identity", alt: "HiveXUI identity directory listing synthetic example.com users with roles and status" }],
+    captures: [{ label: "Users", file: "identity", alt: "HiveXUI Ops identity directory listing synthetic example.com users with roles and status" }],
     title: "One sign-in. Explicit links.",
     copy: "Users, roles, clients, service accounts, sessions and audit, alongside the identity that signs you in to everything else.",
     points: ["Use PKCE and resource audiences", "Manage MFA, passkeys and recovery", "Link accounts by issuer and subject, never by email"],
   },
   emberpath: {
-    captures: [{ label: "Traces", file: "models", alt: "HiveXUI request traces showing synthetic model requests, outcomes and status codes" }],
+    captures: [{ label: "Traces", file: "models", edition: "Agents", alt: "HiveXUI Agents request traces showing synthetic model requests, providers, outcomes and status codes" }],
     title: "Routing has one owner.",
     copy: "Providers, routing rules, tests, client keys and a trace for every request. The inference services themselves stay external.",
     points: ["Manage providers and aliases", "Apply quotas and inspect traces", "Keep model and memory endpoints distinct"],
   },
   hivemem: {
-    captures: [{ label: "Memories", file: "memories", alt: "HiveXUI memory page showing synthetic memory records, sessions and agents" }],
+    captures: [{ label: "Memories", file: "memories", edition: "Agents", alt: "HiveXUI Agents memory page showing synthetic memory records, sessions and agents" }],
     title: "Memory stays with its workspace.",
     copy: "Search and create memories, then open sessions, webhooks, graph evidence, conflicts, consolidation and the reasoning queue.",
     points: ["Control workspace access", "Inspect consolidation and queued work", "Retain independent storage and backups"],
   },
   hiveskills: {
-    captures: [{ label: "Skills", file: "skills", alt: "HiveXUI skills catalogue listing synthetic skills with their descriptions" }],
+    captures: [{ label: "Skills", file: "skills", edition: "Agents", alt: "HiveXUI Agents skills catalogue listing synthetic skills with their descriptions" }],
     title: "Review, assign, distribute.",
     copy: "Versioned archives, channels and assignments. This is the skills registry; approved host execution belongs to Magnus.",
     points: ["Keep release archives immutable", "Distribute scoped pull manifests", "Track deployment outcomes through jobs"],
@@ -453,7 +454,7 @@ export const areas: Record<ProjectId, Area> = {
     extra: `<div class="response-note"><h4>The web terminal stays off.</h4><p>It runs through a separate fleet gateway that holds the SSH key, so neither the browser nor the Magnus API does. Until you deploy it, HiveXUI offers no terminal. Opening one needs an ADMIN link, the terminal permission, identity verified in the last five minutes and an approved host key.</p><a href="https://github.com/HiveMagnus/Magnus/tree/main/services/fleet-gateway" target="_blank" rel="noopener noreferrer">Fleet gateway security model ${icon("external")}</a></div>`,
   },
   embermend: {
-    captures: [{ label: "Recommendations", file: "embermend-recommendations.png", alt: "HiveXUI Embermend showing a synthetic recommendation awaiting a decision, distinct source and runtime outcomes, and supporting evidence" }],
+    captures: [{ label: "Recommendations", file: "embermend-recommendations", alt: "HiveXUI Ops Embermend showing a synthetic recommendation awaiting a decision, distinct source and runtime outcomes, and supporting evidence" }],
     title: "Explain. Decide. Verify.",
     copy: "Review a proposed change and its impact, then follow authorized work to independently verified outcomes. Evidence and historical uncertainty remain available when work pauses or needs recovery.",
     points: ["Review the exact revision before dispatch", "Keep source, deployment and health evidence distinct", "Preserve unknown outcomes without replaying changes"],
@@ -461,8 +462,8 @@ export const areas: Record<ProjectId, Area> = {
   },
   cindertrace: {
     captures: [
-      { label: "Overview", file: "cindertrace-overview", alt: "HiveXUI security overview showing synthetic open cases, confidence and source posture" },
-      { label: "Investigation", file: "cindertrace-case", alt: "HiveXUI synthetic case showing the evidence braid, affected entities, and recommended investigation" },
+      { label: "Overview", file: "cindertrace-overview", alt: "HiveXUI Ops security overview showing synthetic open cases, confidence and source posture" },
+      { label: "Investigation", file: "cindertrace-case", alt: "HiveXUI Ops synthetic case showing the evidence braid, affected entities, and recommended investigation" },
     ],
     title: "Follow the evidence.",
     copy: "Connect security observations to a case, preserve evidence, and revise hypotheses, signed in through Oathweave like every other section.",
@@ -470,7 +471,7 @@ export const areas: Record<ProjectId, Area> = {
     extra: `<div class="response-note"><h4>The lab runs apart from the suite.</h4><p>The investigation lab is a separate disposable installation with synthetic evidence. It forbids external identity and integrations, so it serves HiveXUI in local mode with its own local login and is not reached through a suite installation. Containment there is a human-approved simulation.</p><a href="/guides/cindertrace.md#try-the-evolving-investigation-lab">Try the disposable investigation lab ${icon("arrow")}</a></div><div class="response-note" id="security"><h4>Response stays deliberate.</h4><p>Administrator approval binds the exact plan, expires after ten minutes, and is used once. Optional Magnus executes host actions; response controls require its configured bridge.</p><a href="https://github.com/HiveMagnus/Cindertrace/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer">Privacy and data handling ${icon("external")}</a></div>`,
   },
   chattermost: {
-    captures: [{ label: "Channels", file: "chat", alt: "HiveXUI chat showing a synthetic operations channel between fictional users" }],
+    captures: [{ label: "Channels", file: "chat", edition: "Agents", alt: "HiveXUI Agents chat showing a synthetic channel between fictional users" }],
     title: "Keep the conversation together.",
     copy: "Channels, direct messages, threads, files and search for people and agents, in a Mattermost-compatible service.",
     points: ["Talk in channels and threads", "Connect an agent gateway", "Use compatible mobile and desktop apps"],

@@ -68,7 +68,7 @@ Activate the hooks once per clone with `git config core.hooksPath .githooks` aft
   IPs, account IDs, private infrastructure or operational state, in files, captures, commit
   messages or PR text. Gitleaks catches secrets only; review the rest yourself. Use
   `example.com` names and documentation address ranges. Product screenshots use synthetic data
-  on a disposable installation (see [media provenance](docs/media.md)).
+  in a released HiveXUI build, never an operational installation (see [media provenance](docs/media.md)).
 - Check every command, version, flag and claim against the owning repository at its release
   tag before publishing it, and follow [docs/agent-guides.md](docs/agent-guides.md) when a
   release changes. Do not claim a release or production readiness that the owning repository's

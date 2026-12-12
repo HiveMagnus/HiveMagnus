@@ -4,9 +4,9 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/HiveXUI) · [Release 0.24.0](https://github.com/HiveMagnus/HiveXUI/releases/tag/v0.24.0) · [Theme](https://github.com/HiveMagnus/HiveXUI/blob/v0.24.0/docs/THEME.md)
 
-## New in 0.24.0
+## New in 0.22.2 to 0.24.0
 
-HiveXUI 0.23.0 adds build editions: one source tree builds the `suite` UI with every product, the `ops` UI for a Hive 4 Ops server and the `agents` UI for an Agent server, published as the images `hivexui`, `hivexui-ops` and `hivexui-agents`. 0.24.0 gives the Ops and Agents editions their own home page and a top bar that names the server, adds a filter box to the sidebar and sortable columns to the shared table, and makes scanlines, panel corner brackets and glowing headings an opt-in. 0.22.2 serves the image from NGINX on Chainguard Wolfi, with the same non-root UID and read-only runtime.
+HiveXUI 0.22.2 serves the image from NGINX on Chainguard Wolfi, with the same non-root UID and read-only runtime. 0.23.0 adds build editions: one source tree builds the `suite` UI with every product, the `ops` UI for a Hive 4 Ops server and the `agents` UI for an Agent server, published as the images `hivexui`, `hivexui-ops` and `hivexui-agents`. 0.24.0 gives the Ops and Agents editions their own home page and a top bar that names the server, adds a filter box to the sidebar and sortable columns to the shared table, and makes scanlines, panel corner brackets and glowing headings opt-in.
 
 ## Responsibility
 
@@ -16,8 +16,8 @@ From 0.23.0, one source tree builds three editions, and a bundle holds only its 
 
 | Edition | Name shown | Where it runs | Screens |
 | --- | --- | --- | --- |
-| `ops` | Hive:Magnus Ops | The Ops server of a Hive 4 installation | Installation, Setup, Software, Incidents, Magnus, Studio, Oathweave, Embermend, Cindertrace |
-| `agents` | Hive:Magnus Agents | Each Agent server of a Hive 4 installation | Installation, Setup, Software, Emberpath, HiveMem, HiveSkills, ChatterMost |
+| `ops` | Hive:Magnus Ops | The Ops server of a Hive 4 installation | Installation, Setup, Installed software, Incidents, Agent servers, Magnus, Studio, Oathweave, Embermend, Cindertrace |
+| `agents` | Hive:Magnus Agents | Each Agent server of a Hive 4 installation | Installation, Setup, Installed software, Emberpath, HiveMem, HiveSkills, ChatterMost |
 | `suite` (the build default) | HiveXUI | A Hive 3 installation | Every product in one UI |
 
 Agent 360, search, the Inbox, API docs and Settings are in every edition, each over the products its edition has. A product outside the edition never shows, even when `runtime.json` configures it, and a link from one product's page to a product outside the edition is plain text or left out. The Ops edition's route table includes Oathweave's Actors page, but that page needs Emberpath and HiveMem, which are on Agent servers, so it stays closed on Ops. See [Editions](https://github.com/HiveMagnus/HiveXUI/blob/v0.24.0/README.md#editions).
@@ -26,7 +26,7 @@ HiveXUI shows one section per installed product of its edition, plus Hive and Sy
 
 ## What it covers
 
-The table lists every section of the suite edition. In Hive 4 the Ops edition shows the Hive, Magnus, Studio, Oathweave, Embermend and Cindertrace rows and the Agents edition the Hive, Emberpath, HiveMem, HiveSkills and ChatterMost rows; Inbox, Setup, Installed software and Agent 360 are in both.
+The table lists every section of the suite edition. In Hive 4 the Ops edition shows the Hive, Magnus, Studio, Oathweave, Embermend and Cindertrace rows, plus **Agent servers** (see [in a Hive installation](#in-a-hive-installation)), and the Agents edition the Hive, Emberpath, HiveMem, HiveSkills and ChatterMost rows; Inbox, Setup, Installed software and Agent 360 are in both.
 
 | Section | Product | Notes |
 | --- | --- | --- |
@@ -108,7 +108,7 @@ HiveXUI 0.17.0 (Hive 3.17.0 to 3.18.2) has no migration and no `runtime.json` ch
 
 ## Lucent and the Cognitive Lab
 
-HiveXUI 0.18.0 (Hive 3.19.1) and 0.19.0 (Hive 3.20.0 and later) add the screens for [Lucent](https://hivemagnus.com/guides/lucent.md), Ardent's optional self-model extension. Neither release changes `runtime.json`. Each view needs the product release named and otherwise says which upgrade it needs ([changelog](https://github.com/HiveMagnus/HiveXUI/blob/v0.24.0/CHANGELOG.md)):
+HiveXUI 0.18.0 (Hive 3.19.1) and 0.19.0 (Hive 3.20.0 to 3.20.2) add the screens for [Lucent](https://hivemagnus.com/guides/lucent.md), Ardent's optional self-model extension. Neither release changes `runtime.json`. Each view needs the product release named and otherwise says which upgrade it needs ([changelog](https://github.com/HiveMagnus/HiveXUI/blob/v0.24.0/CHANGELOG.md)):
 
 - **Lucent in New Agent** (0.18.0). On the Model step of Magnus's New Agent wizard, in Fleet and behind **New agent** in Studio, **Enable Lucent** adds the reviewed Lucent package that the selected node reports, and the Review step shows the selected version. On a node that reports none the option is disabled and says it requires a reviewed package on that node. **Create agent** on an agent template in the Studio Gallery offers Lucent the same way. The node reports a reviewed package from Magnus 4.1.0; which Lucent version that is depends on the Magnus release, as the [Magnus guide](https://hivemagnus.com/guides/magnus.md) and the [Lucent guide](https://hivemagnus.com/guides/lucent.md) describe.
 - **Cognitive Lab tab** (0.18.0). Agent Studio gains a Cognitive Lab tab for Lucent profiles (`tab=cognition`): run studies, challenge an effective-date hypothesis, inspect and export the evidence, and import matched comparison reports into a project. From 0.19.0 the tab shows the same Lab as the area below, with **Open in the Cognitive Lab area**.
@@ -121,7 +121,7 @@ From **0.20.0**, queued and running Cognitive Lab studies or calibrations refres
 
 See [Cognitive Lab](https://github.com/HiveMagnus/HiveXUI/blob/v0.24.0/docs/STUDIO.md#cognitive-lab) and Hive's [Suite 3.20.0](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3200-the-cognitive-lab) notes, which say to upgrade the host agents on the nodes that host Lucent profiles.
 
-The Magnus pages work with Magnus 3.0.0 through Magnus 4. HiveXUI signs in to Magnus with Oathweave tokens for the audience `magnus`, holds no control-node credentials and never used the standalone console's Emberpath admin proxy, so Magnus 4.0.0 (Hive 3.18.0) removed nothing they use. From 0.18.0 the vendored Magnus browser contract is Magnus 4.1.0's (it was Magnus 3.5.0's): it adds the reviewed Lucent package to the New Agent request, the schemas of three routes HiveXUI does not call (`GET /hermes/summary`, `GET /heartbeat/stream/stats`, `POST /discovery/scan`) and an upper bound of 15000 on a topology scan's `probeTimeoutMs`; the fleet map's scan sends no probe timeout, as before. From 0.19.0 the vendored Ardent Project Studio browser contract is Studio 0.11.0's, with the Cognitive Lab routes and the `evidence-selection/2` and `evidence-selection/calibrate` studies.
+The Magnus pages work with Magnus 3.0.0 through Magnus 4. HiveXUI signs in to Magnus with Oathweave tokens for the audience `magnus`, holds no control-node credentials and never used the standalone console's Emberpath admin proxy, so Magnus 4.0.0 (Hive 3.18.0) removed nothing they use. From 0.18.0 the vendored Magnus browser contract is Magnus 4.1.0's (it was Magnus 3.5.0's): it adds the reviewed Lucent package to the New Agent request, the schemas of three routes HiveXUI does not call (`GET /hermes/summary`, `GET /heartbeat/stream/stats`, `POST /discovery/scan`) and an upper bound of 15000 on a topology scan's `probeTimeoutMs`; the fleet map's scan sends no probe timeout, as before. From 0.19.0 the vendored Ardent Project Studio browser contract is Studio 0.11.0's, with the Cognitive Lab routes and the `evidence-selection/2` and `evidence-selection/calibrate` studies. HiveXUI 0.24.0 vendors the browser contracts of Magnus 4.6.0 and Ardent Project Studio 0.14.0.
 
 ## Installed software
 
@@ -152,7 +152,7 @@ Expected result: compiled assets of the suite edition in `dist/`. `HIVEXUI_EDITI
 
 Reviewed 2026-11-12 against tag `v0.2.7`, commit `de613008a438a90d660e5a7161b3fe805095572b`, the version Hive `v3.1.1` pins: [README](https://github.com/HiveMagnus/HiveXUI/blob/v0.2.7/README.md), [changelog](https://github.com/HiveMagnus/HiveXUI/blob/v0.2.7/CHANGELOG.md) and [theme](https://github.com/HiveMagnus/HiveXUI/blob/v0.2.7/docs/THEME.md). The [0.2.7 release](https://github.com/HiveMagnus/HiveXUI/releases/tag/v0.2.7) publishes the container image that Hive installs. License: Apache-2.0.
 
-From 0.10.2, **Submit test** on an Ardent profile under **Magnus** sends a UUID as the Ardent task ID, so Ardent accepts the test task and the profile can use its configured tools, including HiveMem. The image requires nginx 1.30.7 or later.
+From 0.10.2, **Submit test** on an Ardent profile under **Magnus** sends a UUID as the Ardent task ID, so Ardent accepts the test task and the profile can use its configured tools, including HiveMem. From 0.10.2 the image requires nginx 1.30.7 or later.
 
 From 0.10.3, the ChatterMost section vendors ChatterMost 0.7.1's browser conversation contract: requests ChatterMost now refuses, such as reaction names with path, query or markup characters and over-long profile, channel and post fields, stop in the browser with the contract error, and removing a reaction encodes every segment of its request path.
 

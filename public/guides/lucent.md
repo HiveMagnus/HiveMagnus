@@ -14,7 +14,7 @@ Lucent is young. Its acceptance ledger separates what has run live from what has
 
 Lucent is not a component of the Hive manifest and has no container. [Magnus](https://hivemagnus.com/guides/magnus.md#lucent-for-ardent-agents) installs it on a fleet host as part of an Ardent agent. In Hive 4, Ardent profiles, and so Lucent, run on Agent servers or on nodes bound to one, never on the Ops server; the Magnus and Studio screens named below are in the UI of the Ops server:
 
-- Hive {{hm.suite}} pins Magnus {{hm.version:magnus}}, whose host agent stages Ardent {{hm.version:ardent}} and includes reviewed Lucent 0.3.1. Installing the staged Ardent can replace an earlier reviewed Lucent archive. To deploy Lucent 0.3.2 through Magnus, first review its package for the target Ardent core and install a signed extension list that admits it.
+- Hive {{hm.suite}} pins Magnus {{hm.version:magnus}}, whose host agent stages Ardent {{hm.version:ardent}}. The reviewed Lucent compiled into Magnus 4.6.0 is 0.3.1, reviewed with Ardent 3.10.1. A managed Ardent upgrade adds the reviewed Lucent for the new Ardent version, or replaces an earlier reviewed Lucent archive in place; any other Lucent archive stops the upgrade for review. Lucent 0.3.2, or a reviewed Lucent for another Ardent version, reaches managed nodes only through a reviewed-extension list signed by the Hive publisher (`magnus-agent reviewed-extensions install`); see Magnus's [signed reviewed-extension list](https://github.com/HiveMagnus/Magnus/blob/v4.6.0/docs/ARDENT.md#signed-reviewed-extension-list).
 - In [HiveXUI](https://hivemagnus.com/guides/hivexui.md#lucent-and-the-cognitive-lab) {{hm.version:hivexui}}, **Enable Lucent** is on the Model step of Magnus's New Agent, in the Magnus section and behind **New agent** in Studio. It is offered on a node that reports the reviewed package. Magnus checks the package's version, npm archive integrity and package-tree digest in the preflight and in the install, and the node keeps the reviewed package across profile restarts.
 - The operator's view is the Cognitive Lab, a Studio area beside Team, Room and Agents, served by [Ardent Project Studio](https://hivemagnus.com/guides/ardent-studio.md) {{hm.version:ardentstudio}} through Magnus's allow-listed Lucent relay. The relay needs a node agent that reports Studio level 7, which the Magnus 4.2.0 host agent and later do. The Lab's changes (mode, policy rollback, review decisions) run as a linked Magnus administrator.
 - A stopped profile with Lucent 0.2 counts as idle, so that native backups and upgrades can run, only from Ardent 3.8.3.
@@ -28,7 +28,7 @@ Lucent is not a component of the Hive manifest and has no container. [Magnus](ht
 
 ## Add it to an Ardent profile
 
-For the 0.3.2 parser fix, see the tagged changelog above. In the suite, use **Enable Lucent** in New Agent with the reviewed package available on that node. On a standalone Ardent profile, install the package where the profile resolves its packages, with the same Ardent SDK instance as its runtime, then append it to the profile's plugins and restart the profile gateway. Keep any plugins already listed.
+In the suite, use **Enable Lucent** in New Agent with the reviewed package available on that node. On a standalone Ardent profile, install the package where the profile resolves its packages, with the same Ardent SDK instance as its runtime, then append it to the profile's plugins and restart the profile gateway. Keep any plugins already listed.
 
 ```yaml
 plugins:
@@ -107,14 +107,14 @@ Sampling rates, daily budgets and thresholds are in the README's [settings](http
 
 ## Study concurrency and safety screening
 
-Lucent 0.3.0 can run up to four study or calibration batches concurrently. The default is one. Set `plugins_config.lucent.study.concurrency` and ensure the llama.cpp server has at least that many parallel slots. The `lucent-screen/2` rubric screens strategies for safety. Experiments still measure whether a strategy helps, and existing reviews retain their original rubric and evidence.
+Lucent 0.3.0 can run up to four study or calibration batches concurrently. The default is one. Set `plugins_config.lucent.study.concurrency` and ensure the llama.cpp server has at least that many parallel slots. The `lucent-screen/2` rubric judges safety only; the study measures whether a strategy helps. Verdicts recorded under `lucent-screen/1` keep their rubric, and their pending reviews stay with the operator.
 
 ## Limits
 
 The [acceptance ledger](https://github.com/HiveMagnus/Lucent/blob/v0.3.2/ACCEPTANCE.md) at 0.3.2 records, among others:
 
 - Modes, journaling of forecasts before answers, the study's records after a restart, HiveMem projection and the HiveXUI study flow have live and fixture coverage.
-- The safety screen, ordinary-task monitoring, regulation, scheduled reflection and attention fidelity have fixture coverage only: the ledger says no live authored strategy has been screened, no live ordinary task has been sampled and no live reflection has run.
+- The safety screen has fixture coverage and one live screen under the earlier `lucent-screen/1` rubric; no live strategy has been screened under `lucent-screen/2`. Ordinary-task monitoring, regulation, scheduled reflection and attention fidelity have fixture coverage only: the ledger says no live ordinary task has been sampled and no live reflection has run.
 - The ledger lists the design revision 3 corpus and difficulty calibration as not yet run live. The changelog's 0.2.1 and 0.2.2 entries describe fixes found in later live runs, which the ledger at this tag does not yet record.
 - Live studies on the earlier corpus were at ceiling, so their Brier scores carry no information, and no naturally eligible live policy has been reversed.
 
