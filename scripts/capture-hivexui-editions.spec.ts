@@ -18,7 +18,7 @@ import { FIXED_NOW, installMocks } from '../a11y/mock-runtime';
 import * as magnus from '../../contracts/magnus/browser';
 import { topologyResponseSchema } from '../../src/modules/magnus/pages/fleet/fleet-map/schemas';
 import * as hivemem from '../../contracts/hivemem.generated';
-import { registryHealthSchema } from '../../contracts/hive-registry/browser';
+import { registryHealthSchema, registryProductSchema } from '../../contracts/hive-registry/browser';
 import { recommendationSchema, findingSchema, occurrenceSchema } from '../../contracts/embermend.generated';
 import { UpdateStatusSchema } from '../../src/modules/skills/api';
 
@@ -178,6 +178,10 @@ const READY: Array<[RegExp, unknown]> = [
   [/^\/api\/skills\/healthz$/, { status: 'ok' }],
   [/^\/api\/chat\/api\/v4\/system\/ping$/, { status: 'OK' }],
   [/^\/api\/embermend\/api\/v1\/readiness$/, { status: 'ready', serviceAvailable: true, assessmentReady: true, managedDispatch: false, eligibleTargets: 13, blockers: [], capabilities: null }],
+  [/^\/api\/registry\/v1\/products\/hive-registry$/, checked(registryProductSchema, {
+    ...product('hive-registry'), displayName: 'Hive Registry', description: 'Installation directory and inventory.',
+    consoleSection: null, required: true, capabilities: {},
+  })],
   [/^\/api\/registry\/v1\/installation$/, { schema: 1, id: 'example-lab', products: ['hive-registry', ...Object.keys(NAMES)] }],
   [/^\/api\/registry\/v1\/products\?installed=true$/, { schema: 1, products: Object.keys(NAMES).map(product) }],
 ];
@@ -293,6 +297,7 @@ test('site captures', async ({ page }, info) => {
     await page.goto(shot.url, { waitUntil: 'networkidle' });
     await page.waitForTimeout(shot.wait ?? 2500);
     await shot.act?.(page);
+    expect(unmocked, shot.name + ' unanswered requests').toEqual([]);
     await page.screenshot({ path: join(directory, `${shot.name}.png`), animations: 'disabled' });
     console.log(`${shot.name}: ${[...new Set(unmocked)].join(', ') || 'all answered'}`);
   }
