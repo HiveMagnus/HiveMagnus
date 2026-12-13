@@ -2,9 +2,9 @@
 
 All HiveXUI captures show a real, released HiveXUI build with synthetic data. They are illustrative, not evidence of a production fleet, live agent activity, backend authorization or workflow parity.
 
-## HiveXUI captures, 2026-12-12
+## HiveXUI captures, 2026-12-13
 
-The thirteen captures in `public/captures/` show HiveXUI 0.26.0 in its two Hive 4 editions: the Ops edition on the Ops server and the Agents edition on Agent servers. Each frame on the page names its edition.
+The thirteen captures in `public/captures/` show HiveXUI 0.27.0 in its two Hive 4 editions: the Ops edition on the Ops server and the Agents edition on Agent servers. Each frame on the page names its edition.
 
 | Asset (`public/captures/`) | Edition | HiveXUI screen | Page section |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ The thirteen captures in `public/captures/` show HiveXUI 0.26.0 in its two Hive 
 
 How they were made:
 
-- Each edition was built from HiveXUI tag `v0.26.0` (commit `c530753`) with `HIVEXUI_EDITION=ops` or `agents` and served by `vite preview` on loopback, as HiveXUI's own screenshot walkthrough does (`playwright.walkthrough.config.ts`).
+- Each edition was built from HiveXUI tag `v0.27.0` (commit `eae4d4f`) with `HIVEXUI_EDITION=ops` or `agents` and served by `vite preview` on loopback, as HiveXUI's own screenshot walkthrough does (`playwright.walkthrough.config.ts`).
 - No product backend ran. Every API answer came from the browser: HiveXUI's mocked runtime for its accessibility tests (`e2e/a11y/mock-runtime.ts`, fictional `example.com` people and hosts) plus the answers in `scripts/capture-hivexui-editions.spec.ts` for what that runtime leaves out: Magnus fleet statistics, topology, dependency health and per-node keys, readiness checks, HiveMem browse data, Emberpath traces, the HiveSkills catalogue and the 2026-11-12 Embermend recommendation. The spec checks each of its answers against the schema HiveXUI validates it with.
 - The live event stream is a connected stream that sends nothing, served in the page, so the fleet pages show it as live. The browser clock is fixed to 2026-11-12 12:00 UTC and moved forward in 15-second steps on the fleet overview so its CPU and memory trend draws.
 - All data is synthetic: hosts `node-01.example.com` to `node-14.example.com`, addresses from `192.0.2.0/24` and `198.51.100.0/24`, `example.com` accounts (alice, bob, carol), the installation `example-lab` with Agent servers `agents-east` and `agents-lab`. Source names such as UniFi DNS label synthetic Cindertrace sources; no such system was connected.

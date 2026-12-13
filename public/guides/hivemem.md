@@ -4,17 +4,19 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/HiveMem) · [API reference](https://github.com/HiveMagnus/HiveMem/blob/main/HIVEMEM_API.md)
 
+**1.17.0 in Hive 4.0.11.** Private preference revisions retain their history. The server image and the TypeScript SDK have independent release cycles.
+
 ## Responsibility
 
 HiveMem gives agents, IDE tools and runtimes one server-side system for remembering, backed by Qdrant. Workspaces own access and private records remain account-bound. TypeScript and Python SDKs and the Hermes memory provider retain native machine credentials. Its credentials, storage formats, migrations and backups stay independent of other products.
 
 ## In a Hive installation
 
-In Hive 4, HiveMem and its private Qdrant run on Agent servers, never on the Ops server; both profiles of the Agent server manifest include them. [Hive](https://hivemagnus.com/guides/hive.md) {{hm.suite}} installs HiveMem {{hm.version:hivemem}} (pinned since {{hm.since:hivemem}}) as a digest-pinned image on each Agent server (`./hive.sh install --kind agents`). Its screens are in the Agent server's [HiveXUI](https://hivemagnus.com/guides/hivexui.md): memory search, sessions, webhooks, graph evidence, conflicts, consolidation and queue operations, limited by workspace. A Hive 3 installation, where HiveMem was part of the core profile, moves to Hive 4 by the [split migration](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md) from 3.25.9, not by an in-place upgrade.
+In Hive 4, HiveMem and its private Qdrant run on Agent servers, never on the Ops server; both profiles of the Agent server manifest include them. [Hive](https://hivemagnus.com/guides/hive.md) {{hm.suite}} installs HiveMem {{hm.version:hivemem}} (pinned since {{hm.since:hivemem}}) as a digest-pinned image on each Agent server (`./hive.sh install --kind agents`). Its screens are in the Agent server's [HiveXUI](https://hivemagnus.com/guides/hivexui.md): memory search, sessions, webhooks, graph evidence, conflicts, consolidation and queue operations, limited by workspace.
 
-Each Agent server's HiveMem accepts only tokens issued for that server: the installer sets `OATHWEAVE_AUDIENCE=hivemem@<serverId>` (HiveMem 1.16.0; default `hivemem`), the one audience accepted on Oathweave user and service tokens, so a token for another server's HiveMem is refused. A standalone or Hive 3 installation still needs an explicit issuer and subject mapping to an existing agent ID. On a linked Agent server, a verified Ops user token that names the server and grants HiveMem permissions creates a separate local operator record on first use; an existing account mapping still selects that account, within the token's granted scopes. See [token audience](https://github.com/HiveMagnus/HiveMem/blob/v1.16.0/docs/OATHWEAVE.md#token-audience).
+Each Agent server's HiveMem accepts only tokens issued for that server: the installer sets `OATHWEAVE_AUDIENCE=hivemem@<serverId>` (HiveMem 1.16.0; default `hivemem`), the one audience accepted on Oathweave user and service tokens, so a token for another server's HiveMem is refused. A standalone or Hive 3 installation still needs an explicit issuer and subject mapping to an existing agent ID. On a linked Agent server, a verified Ops user token that names the server and grants HiveMem permissions creates a separate local operator record on first use; an existing account mapping still selects that account, within the token's granted scopes. See [token audience](https://github.com/HiveMagnus/HiveMem/blob/v1.17.0/docs/OATHWEAVE.md#token-audience).
 
-Hive 4.0.2 and later can activate reviewed HiveMem and Qdrant stores from a stopped Hive 3 installation on a newly joined Agent server, without fresh product initialization, so the stores keep their accounts; see [activating reviewed recovered product stores](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#activating-reviewed-recovered-product-stores).
+Hive 4.0.11 retires adoption of Suite 3 stores. Use the [same-kind Agent upgrade procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#upgrading-an-existing-agent-server) for existing Agent servers.
 
 From 1.8.0, a loopback-only administrator provisioning endpoint lets the installer create a separate HiveMem principal for an administrator, with a durable receipt; Hive 3's `hive.sh admin-access setup` (from 3.11.0) uses it. It is off unless the installation owner configures its own purpose-scoped secret, never adopts or resets an existing principal and issues no memory credential.
 
@@ -22,7 +24,7 @@ From 1.9.0, `hivemem-server rename-agent --from OLD --to NEW` moves everything a
 
 ## API behaviour from 1.10.0
 
-HiveMem 1.10.0 to 1.16.0 keep the storage format (`managed-format-1`), so HiveMem itself adds no migration to a suite upgrade. What callers and operators see changes:
+HiveMem 1.10.0 to 1.17.0 keep the storage format (`managed-format-1`), so HiveMem itself adds no migration to a suite upgrade. What callers and operators see changes:
 
 - `GET /v1/health` reports `release` as the package version (for example `1.13.0`), no longer the frozen `1.2.2`; update monitoring that compared it.
 - Side-effecting `POST` routes accept an `Idempotency-Key` header (alias `X-Idempotency-Key`). A repeated key from the same principal replays the first 2xx answer with `Idempotent-Replayed: true`; a different request under the same key is `422`, a concurrent one `409`. Records live in the server process for 24 hours and a restart forgets them. The TypeScript SDK 1.3.0 and later and the repository's Python SDK send a key on every POST and retry only with one; against a server older than 1.10.0 turn keys off (`idempotencyKeys: false`, `idempotency_keys=False`), because it ignores them and a retry can write twice.
@@ -40,7 +42,7 @@ From 1.13.0, two memory types beside `episodic`, `semantic` and `procedural` rec
 - **Lineage.** A newer version of a belief names the one it replaces in the `supersedes` field at create; the older memory leaves current recall. `GET /v1/memories/{id}/graph?include_history=true` returns the lineage in one request: superseded versions as nodes and each `supersedes` field as an edge. Send `Idempotency-Key` on each create so a retry replays instead of writing twice.
 - **Storage and downgrade.** Both types are stored in the episodic collections of their scope with the type in the payload, so no collection is created or renamed, and backups, containment checks and agent rename are unchanged. A server older than 1.13.0 answers `422` to a client that sends either type, and after a downgrade it reads stored ones as `episodic` (the payload keeps the real type), so its reasoning jobs may read them again.
 
-In the suite, Ardent 3.8.0 and later (Hive {{hm.suite}} stages Ardent {{hm.version:ardent}}) can write an agent's development records with these types; against a HiveMem without them it writes an `episodic` memory with `metadata.memory_kind` instead. [Lucent](https://hivemagnus.com/guides/lucent.md), Ardent's optional self-model extension, keeps private projections of its development records in HiveMem. Neither released SDK names the two types yet: `@hivemagnus/hivemem-sdk` 1.4.0 on npm and the Python SDK's `python-sdk-v1.4.0` tag (it is not on PyPI) both predate 1.13.0, and the type names are in the repository's SDK sources at `v1.13.0`. See [Self-knowledge and developmental memories](https://github.com/HiveMagnus/HiveMem/blob/v1.16.0/HIVEMEM_API.md#self-knowledge-and-developmental-memories) in the API reference, with a request example.
+In the suite, Ardent 3.8.0 and later (Hive {{hm.suite}} stages Ardent {{hm.version:ardent}}) can write an agent's development records with these types; against a HiveMem without them it writes an `episodic` memory with `metadata.memory_kind` instead. [Lucent](https://hivemagnus.com/guides/lucent.md), Ardent's optional self-model extension, keeps private projections of its development records in HiveMem. Neither released SDK names the two types yet: `@hivemagnus/hivemem-sdk` 1.4.0 on npm and the Python SDK's `python-sdk-v1.4.0` tag (it is not on PyPI) both predate 1.13.0, and the type names are in the repository's SDK sources at `v1.13.0`. See [Self-knowledge and developmental memories](https://github.com/HiveMagnus/HiveMem/blob/v1.17.0/HIVEMEM_API.md#self-knowledge-and-developmental-memories) in the API reference, with a request example.
 
 ## Workspace access
 
@@ -61,12 +63,12 @@ EOF
 docker network create hivemem
 docker run -d --name hivemem-qdrant --network hivemem -v hivemem-qdrant:/qdrant/storage \
   ghcr.io/cheftaco/hive-qdrant:1.18.3-3
-docker run --rm --network hivemem --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.16.0 check
+docker run --rm --network hivemem --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.17.0 check
 docker run -d --name hivemem --network hivemem -p 127.0.0.1:18790:18790 \
-  -v hivemem-data:/data --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.16.0
+  -v hivemem-data:/data --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.17.0
 ```
 
-Expected result: `check` reports `Result: ready to start`, and once the container is healthy, `curl http://127.0.0.1:18790/v1/health/ready` reports readiness. Without an OpenAI-compatible embeddings endpoint, HiveMem uses deterministic lexical retrieval. Mint an access token with `docker run --rm --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.16.0 issue-token --subject operator --role admin`. The image listens on every interface inside the container, so keep the port published on loopback as shown. This listener is plain HTTP; serve HTTPS as the README describes before exposing it. HiveMem has no dashboard of its own: on this standalone path use its REST API, and in the suite use HiveXUI. `GET /dashboard` returns only a placeholder page; the `/dashboard/login` and `/dashboard/api/*` compatibility routes remain for existing callers.
+Expected result: `check` reports `Result: ready to start`, and once the container is healthy, `curl http://127.0.0.1:18790/v1/health/ready` reports readiness. Without an OpenAI-compatible embeddings endpoint, HiveMem uses deterministic lexical retrieval. Mint an access token with `docker run --rm --env-file hivemem.env ghcr.io/hivemagnus/hivemem:1.17.0 issue-token --subject operator --role admin`. The image listens on every interface inside the container, so keep the port published on loopback as shown. This listener is plain HTTP; serve HTTPS as the README describes before exposing it. HiveMem has no dashboard of its own: on this standalone path use its REST API, and in the suite use HiveXUI. `GET /dashboard` returns only a placeholder page; the `/dashboard/login` and `/dashboard/api/*` compatibility routes remain for existing callers.
 
 ## Source review
 

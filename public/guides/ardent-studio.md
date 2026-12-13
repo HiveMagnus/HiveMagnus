@@ -2,11 +2,13 @@
 
 > Team projects for Ardent agents: team assignment, the conversation room, deliverable review and the Cognitive Lab for agents that run Lucent, as the Studio section of HiveXUI.
 
-[Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/ArdentStudio) · [Release 0.14.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.14.0) · [Release 0.10.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.10.0) · [Release 0.9.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.9.0) · [Release 0.8.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.8.0) · [Release 0.7.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.7.0) · [Release 0.6.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.1) · [Release 0.6.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.0) · [Release 0.5.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.5.1) · [npm package](https://www.npmjs.com/package/@hivemagnus/ardent-studio) · [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/README.md) · [Lucent guide](https://hivemagnus.com/guides/lucent.md)
+[Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/ArdentStudio) · [Release 0.15.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.15.0) · [Release 0.10.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.10.0) · [Release 0.9.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.9.0) · [Release 0.8.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.8.0) · [Release 0.7.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.7.0) · [Release 0.6.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.1) · [Release 0.6.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.0) · [Release 0.5.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.5.1) · [npm package](https://www.npmjs.com/package/@hivemagnus/ardent-studio) · [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/README.md) · [Lucent guide](https://hivemagnus.com/guides/lucent.md)
+
+**0.15.0 in Hive 4.0.11.** Cognitive Lab now checks the studies supported by each profile. Operators can follow campaign progress, pause a campaign or cancel it when the profile offers those controls.
 
 ## New in 0.14.0
 
-In Hive 4, Studio runs on the Ops server and HiveMem on Agent servers. From 0.14.0 a project keeps the HiveMem Agent server chosen when it was created, for its workspace, knowledge writes and source retirements; creation uses the person's current permissions on Agent servers. Store schema 18 records that server on each placed project and queued retirement, and a Hive 4 split assigns existing projects to the Agent server that received their workspaces. 0.13.2 updates the HiveMem SDK to 1.4.0 and the Magnus browser contracts to 4.5.0. Since 0.13.1, task history is filtered by state and conversation in SQLite and paged with a cursor; since 0.13.0, actions a person requests in Magnus use that person's exchanged Oathweave token.
+In Hive 4, Studio runs on the Ops server and HiveMem on Agent servers. From 0.14.0 a project keeps the HiveMem Agent server chosen when it was created, for its workspace, knowledge writes and source retirements; creation uses the person's current permissions on Agent servers. Store schema 18 records that server on each placed project and queued retirement. 0.13.2 updates the HiveMem SDK to 1.4.0 and the Magnus browser contracts to 4.5.0. Since 0.13.1, task history is filtered by state and conversation in SQLite and paged with a cursor; since 0.13.0, actions a person requests in Magnus use that person's exchanged Oathweave token.
 
 ## Responsibility
 
@@ -29,7 +31,7 @@ Each product keeps its own records. Studio owns projects, templates, team revisi
 - **Studies (0.10.0 and 0.11.0).** `GET /agents/:ref/cognition` says whether the profile advertises Lucent. Studies run as ordinary Ardent tasks through Magnus: `POST …/cognition/runs` (and `…/cancel`) with `study` `evidence-selection/1`, `future-effective/1` or, from 0.11.0, `evidence-selection/2` (Lucent's current suite id; `evidence-selection/1` still works) and `evidence-selection/calibrate` (Lucent's calibration run), and `GET …/cognition/runs/:runId` reads their `lucent_*` events. From 0.10.0 operators can also save matched comparison reports to a project and select a reviewed Lucent package when deploying a definition (**Create agent from definition**).
 - **A copy of the relay contract (0.11.0).** Studio keeps its own copy of Magnus's Lucent relay routes and schemas, identical to Magnus's, because the `@hivemagnus/magnus-contracts` release that holds them was not published when 0.11.0 was made; a later release replaces the copy, with nothing to do when upgrading.
 
-Neither release changes a setting. See the [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/CHANGELOG.md), the Agents section of the [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/API.md#agents), Magnus's [Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.2.3/docs/ARDENT.md#lucent-operator-routes-studio-7) and the [Lucent guide](https://hivemagnus.com/guides/lucent.md).
+Neither release changes a setting. See the [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/CHANGELOG.md), the Agents section of the [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/API.md#agents), Magnus's [Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.2.3/docs/ARDENT.md#lucent-operator-routes-studio-7) and the [Lucent guide](https://hivemagnus.com/guides/lucent.md).
 
 ## New in 0.6 to 0.9
 
@@ -60,7 +62,7 @@ Recovery, Ardent lineage, artifact transfer v2 and definition deploy need Magnus
 
 ## In a Hive installation
 
-In Hive {{hm.suite}}, Studio is an optional product of the Ops server, beside Magnus and Oathweave, because it holds a Magnus credential. It never runs on an Agent server. It reaches agents through Magnus and writes project knowledge to the HiveMem of an Agent server; an Agent server never calls Studio. The Ops profiles of the signed manifest do not select Studio, so a guided `./hive.sh install --kind ops` installs an Ops server without it. A Hive 3 installation that has Studio keeps it through the [split migration](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md): Studio and its data move to the Ops server. See Hive's [Ops server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md) guide.
+In Hive {{hm.suite}}, Studio is an optional product of the Ops server, beside Magnus and Oathweave, because it holds a Magnus credential. It never runs on an Agent server. It reaches agents through Magnus and writes project knowledge to the HiveMem of an Agent server; an Agent server never calls Studio. The Ops profiles of the signed manifest do not select Studio, so a guided `./hive.sh install --kind ops` installs an Ops server without it. See Hive's [Ops server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md) guide.
 
 The rest of this section, up to the upgrade notes, describes a Hive 3 installation. No Hive 3 profile selects it either, so an installation without it, and the upgrade of one, is unchanged. Hive 3's interactive setup suggests it with the `full` profile when Magnus and HiveMem are selected:
 
@@ -83,8 +85,6 @@ Expected result: fresh setup registers the HiveXUI browser client for Studio, li
 Sign in to HiveXUI (on Hive 4, the UI of the Ops server) and open **Studio**; it appears only when Studio is installed. Create at least one Ardent agent in **Magnus > Ardent** first, for example with **New Agent**. From Hive 3.17.0, on a Hive 3 installation, `./hive.sh add ardentstudio --config installation.json` adds Studio to an existing installation that has Magnus (the component or an external Magnus) and HiveMem, configured as fresh setup would have configured it; with an external Magnus it writes Studio's service link to the owner-only `config/.additions/ardentstudio/external-magnus.env`, to merge into that Magnus's environment before restarting it. With Studio installed and HiveXUI {{hm.version:hivexui}}, **Studio > Cognitive Lab** shows, for one agent, its Lucent mode, beliefs and lineages, study scores, the safety review queue, mode change and policy rollback, and belief challenges; without Studio 0.11.0 or a Magnus that relays Lucent, the Lab says which upgrade it needs.
 
 If Studio says **Ardent agents could not be checked** and mentions a linked Magnus account, sign in again with the intended account. If the message persists, have the Magnus administrator check that exactly one human account link matches the Oathweave issuer and subject, and that the session has a Magnus permission allowed by that link. Include the request ID when reporting a recurrence. [Magnus account linking](https://github.com/HiveMagnus/Magnus/blob/v4.6.0/docs/console-api.md#authentication)
-
-**Moving to 0.14.0 in the Hive 4 split.** A Hive 3 installation moves to Hive 4 from 3.25.9 by the split migration, not by an in-place upgrade, and the split needs the storage migrations allowed. With Studio installed, the Ops copy upgrades the Studio store from schema 17 to 18, and the split rehearsal applies that migration before the migrated store can be activated. Stop Studio before the existing projects and pending retirements are assigned to the Agent server that receives their HiveMem workspaces, and run `ardent-studio migrate --backup-dir /data/migration-backups --hivemem-agent-server ID` with the restored Studio data mounted at `/data` in the image the Ops manifest pins, where `ID` is the server ID from the approved link. The migration backs up the store before it writes the assignments and keeps existing assignments. Keep the original stopped archive and the signed 3.25.9 controller for rollback. See Hive's [split migration](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md), [Suite 4.0.1](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-401-separate-ops-and-agent-servers) and Studio's [upgrade notes](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/OPERATIONS.md#upgrade).
 
 **Upgrading from 0.11.x to 0.12.0.** Back up the Studio database and its blobs. With the signed Hive suite, approve the migration using `--allow-migrations`. Returning to 0.11.x requires restoring the matching pre-upgrade backup. [Hive upgrade instructions](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-3220-reviewed-agent-workflows-and-studio-schema-17)
 
@@ -114,16 +114,15 @@ Expected result: the service listens on `127.0.0.1:8097` by default and serves i
 
 ## Full instructions
 
-- [Configuration, architecture and API](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/README.md)
-- [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/API.md)
-- [Conductor](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/CONDUCTOR.md)
-- [Oathweave account links](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/OATHWEAVE.md)
-- [Operations and backups](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/docs/OPERATIONS.md)
-- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.6.0/docs/ARDENT.md#lucent-operator-routes-studio-7)
+- [Configuration, architecture and API](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/README.md)
+- [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/API.md)
+- [Conductor](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/CONDUCTOR.md)
+- [Oathweave account links](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OATHWEAVE.md)
+- [Operations and backups](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OPERATIONS.md)
+- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.7.0/docs/ARDENT.md#lucent-operator-routes-studio-7)
 - [Hive 4: install the Ops server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md)
-- [Hive split migration](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/SPLIT_MIGRATION.md)
 - [Hive 3 full profile: Ardent Project Studio](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/FULL.md#ardent-project-studio)
-- [Repository instructions](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/AGENTS.md)
+- [Repository instructions](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/AGENTS.md)
 
 ## Source review
 

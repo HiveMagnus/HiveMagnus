@@ -4,6 +4,8 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/Emberfold) · [Current instructions](https://github.com/HiveMagnus/Emberfold#cli-and-http)
 
+**0.10.0 in Hive 4.0.11.** Evidence selection can use verified revisions within a token budget. Ardent keeps its own library pin.
+
 ## Choose an interface
 
 - TypeScript library: `@hivemagnus/emberfold` for storage-independent integration in your application.
@@ -33,7 +35,7 @@ cat > conversation.json <<'EOF'
   "budget": { "context_tokens": 16000, "output_reserve_tokens": 4000 }
 }
 EOF
-npx --package @hivemagnus/emberfold-cli@0.9.0 emberfold prepare --input conversation.json --dry-run
+npx --package @hivemagnus/emberfold-cli@0.10.0 emberfold prepare --input conversation.json --dry-run
 ```
 
 Expected result: JSON on stdout with `fits: true`, `compacted: false`, and zero protected spans verified for this input. Dry runs make no model calls and do not write output files. Diagnostics go to stderr. Exit codes are 0 success, 2 invalid input, 3 budget exhaustion, and 4 provider/tokenizer unavailable or deadline exceeded.
@@ -45,7 +47,7 @@ For real compression, supply a summarizer/provider configuration explicitly. The
 In an existing TypeScript project:
 
 ```bash
-npm install @hivemagnus/emberfold@0.9.0
+npm install @hivemagnus/emberfold@0.10.0
 ```
 
 The repository's minimal API example:
@@ -63,7 +65,7 @@ const result = await prepareContext({
 });
 ```
 
-Supply a summarizer adapter when older exchanges need compression. Optional adapters are exported from `@hivemagnus/emberfold/adapters`. Consult the contracts and operations guide before adding provider configuration or the HTTP wrapper. HTTP offers `POST /v1/prepare`, `/v1/checkpoints/validate`, `/v1/checkpoints/rebuild` and `/v1/recall`, authenticated Prometheus `GET /metrics`, and metadata-only `/health/live`, `/health/ready`, `/healthz` and `/readyz` on your own configured server. From 0.9.0, a service with an `oathweave` configuration block also serves the suite audit export `GET /v1/audit/export` (HiveAuditRecord v1) for Cindertrace's collector. It accepts only Oathweave service tokens that carry `emberfold:audit:read`; the static bearer gets `401`. The trail is in memory: the newest 10,000 records, starting again at every start, and a cursor that would skip lost records gets `410 CURSOR_EXPIRED`. Without an `oathweave` block the path answers `404` and nothing is recorded; see [suite audit export](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/docs/OPERATIONS.md#suite-audit-export).
+Supply a summarizer adapter when older exchanges need compression. Optional adapters are exported from `@hivemagnus/emberfold/adapters`. Consult the contracts and operations guide before adding provider configuration or the HTTP wrapper. HTTP offers `POST /v1/prepare`, `/v1/checkpoints/validate`, `/v1/checkpoints/rebuild` and `/v1/recall`, authenticated Prometheus `GET /metrics`, and metadata-only `/health/live`, `/health/ready`, `/healthz` and `/readyz` on your own configured server. From 0.9.0, a service with an `oathweave` configuration block also serves the suite audit export `GET /v1/audit/export` (HiveAuditRecord v1) for Cindertrace's collector. It accepts only Oathweave service tokens that carry `emberfold:audit:read`; the static bearer gets `401`. The trail is in memory: the newest 10,000 records, starting again at every start, and a cursor that would skip lost records gets `410 CURSOR_EXPIRED`. Without an `oathweave` block the path answers `404` and nothing is recorded; see [suite audit export](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/docs/OPERATIONS.md#suite-audit-export).
 
 From 0.5.0, an `http` provider with `api_key_env` must use an `https:` URL unless its host is loopback; otherwise the service and CLI fail at startup with `Invalid provider URL: a provider credential requires HTTPS unless the host is loopback`. The Codex child process receives only an allowlisted environment (`HOME`, `PATH`, user, locale, time zone, temporary and XDG directories, CA and proxy settings, `CODEX_*`, and `OPENAI_API_KEY`/`OPENAI_BASE_URL` only with `auth_mode: "apiKey"`); move anything else a Codex setup needs into Codex's own configuration or a `CODEX_*` name. The HTTP service writes HiveCommon JSON request logs with the matched route instead of the raw URL, and accepts Oathweave client-credentials tokens alongside its static bearer only when an `oathweave` configuration block is set. 0.5.0 has no migration, because Emberfold is stateless; a downgrade to 0.4.0 needs any `oathweave` block removed first. 0.5.1 changes no behaviour: the service's static bearer check uses HiveCommon 0.10.0's digest comparison, with the same rule (the whole `Authorization` header must be exactly `Bearer <token>`), and a downgrade to 0.5.0 is safe. From 0.8.0, `emberfold serve` refuses a non-loopback `host` with `BIND_REFUSED` unless it is started with `--allow-non-loopback` or `EMBERFOLD_ALLOW_NON_LOOPBACK=true`; the container image sets the variable itself, so the image and a Hive installation need no change. From 0.8.0 a policy's `summary_max_tokens` and `summarizer_output_tokens` may be at most 65536 and `summarizer_input_tokens` at most 2097152; a larger value is refused as an invalid request. In a Hive installation the suite configures no credentialed HTTP provider.
 
@@ -90,11 +92,11 @@ Setup has separate dependency and configuration/model-check consent steps; if th
 
 ## Full instructions
 
-- [API contracts](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/contracts/openapi.json)
-- [Operations and provider setup](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/docs/OPERATIONS.md)
-- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/integrations/emberfold-hermes/README.md)
-- [Preservation and security](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/SECURITY.md)
-- [Repository instructions](https://github.com/HiveMagnus/Emberfold/blob/v0.9.0/AGENTS.md)
+- [API contracts](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/contracts/openapi.json)
+- [Operations and provider setup](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/docs/OPERATIONS.md)
+- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/integrations/emberfold-hermes/README.md)
+- [Preservation and security](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/SECURITY.md)
+- [Repository instructions](https://github.com/HiveMagnus/Emberfold/blob/v0.10.0/AGENTS.md)
 
 ## Source review
 

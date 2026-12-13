@@ -80,7 +80,7 @@ test("a Hive 4 release shows each component's server and is not an in-place upgr
   assert.match(page, /\| Component \| Server \| Version \| Pinned since \| Image digest \|/);
   assert.match(page, /\| HiveXUI \| Ops and Agent \| 0\.4\.0 \| 4\.0\.1 \| `sha256:hivexui` \(Ops\), `sha256:hivexui-agents` \(Agent\) \|/);
   assert.match(page, /\| HiveMem \| Agent \| 1\.0\.0 \|/);
-  assert.match(page, /from 3\.2\.0: split migration, not an in-place upgrade/);
+  assert.match(page, /from 3\.2\.0: Suite 3 conversion retired/);
 });
 
 test("llms-full.txt introduces each document with its URL", () => {
