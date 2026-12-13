@@ -49,7 +49,7 @@ export const demos: Record<DemoId, Demo> = {
         title: "Read the evidence",
         text: "In the Cognitive Lab, refresh the evidence to inspect predictions, answers, source references, model identity and usage, or page through the same immutable events from the CLI with the study's task ID.",
         code: "ardent --profile lab lucent evidence TASK_ID",
-        note: 'A candidate strategy is promoted only if it beats both comparators on held-out packets with no added regression losses. <a href="https://github.com/HiveMagnus/Lucent/blob/v0.3.2/ACCEPTANCE.md" target="_blank" rel="noopener noreferrer">The acceptance ledger</a> lists what has run live and what has fixture coverage only.',
+        note: 'A candidate strategy is promoted only if it beats both comparators on held-out packets with no added regression losses. <a href="https://github.com/HiveMagnus/Lucent/blob/v0.4.0/ACCEPTANCE.md" target="_blank" rel="noopener noreferrer">The acceptance ledger</a> lists what has run live and what has fixture coverage only.',
       },
     ],
     guide: "/guides/lucent.md",
@@ -114,7 +114,7 @@ export const demos: Record<DemoId, Demo> = {
         title: "Review the plan",
         text: "Setup shows a plan and applies it only after you confirm. To repeat or automate it, keep the installation JSON and run the same reviewed configuration. Planning does not contact hosts, and retries check the exact inputs.",
         code: "./hive.sh plan --config installation.json\n./hive.sh install --config installation.json",
-        note: "Run these from the matching release checkout, with the installation file setup created. That keeps planning and applying on the same exact version. Secrets and identities are generated once into protected files. Existing data, configuration and model resources are never silently adopted or overwritten. Some upgrades need <code>--allow-migrations</code>, such as an Ops server upgrade from Hive 4.0.3 or earlier to 4.0.5 or later; see the guide and the compatibility matrix. An existing Hive 3 installation moves to Hive 4 by the split migration from 3.25.9, not by an upgrade.",
+        note: "Run these from the matching release checkout, with the installation file setup created. That keeps planning and applying on the same exact version. Secrets and identities are generated once into protected files. Existing data, configuration and model resources are never silently adopted or overwritten. Some upgrades need <code>--allow-migrations</code>, such as an Ops server upgrade from Hive 4.0.3 or earlier to 4.0.5 or later; see the guide and the compatibility matrix. Use empty installation directories for a new tenant. Hive 4 no longer converts Hive 3 installations.",
       },
       {
         title: "Open HiveXUI",

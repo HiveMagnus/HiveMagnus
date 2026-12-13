@@ -180,7 +180,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "Lucent", how: "the Cognitive Lab area, through Magnus's allow-listed relay" },
       { to: "Oathweave", how: "sign-in and scoped project, template and review permissions" },
     ],
-    alone: { label: "On the Ops server", text: "An optional product of the Ops server. Guided setup installs the Ops server without it; an installation split from Hive 3 keeps its Studio." },
+    alone: { label: "On the Ops server", text: "An optional product of the Ops server. Guided setup installs the Ops server without it." },
   },
   magnus: {
     name: "Magnus",
@@ -217,7 +217,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "External inference", how: "approved Codex or Claude local CLI, llama.cpp, or OpenAI-compatible model endpoint" },
       { to: "Cindertrace / ChatterMost / HiveMem / HiveSkills", how: "optional context and notifications" },
     ],
-    alone: { label: "On the Ops server", text: "An optional product of the Ops server, which requires its Magnus. Guided setup installs the Ops server without it; an installation split from Hive 3 keeps its Embermend." },
+    alone: { label: "On the Ops server", text: "An optional product of the Ops server, which requires its Magnus. Guided setup installs the Ops server without it." },
   },
   cindertrace: {
     name: "Cindertrace",
@@ -354,7 +354,7 @@ export const afterInstall: { title: string; text: string; code?: string }[] = [
 ];
 export const coming3x = {
   title: "Already running Hive 3?",
-  text: "Upgrade to Hive 3.25.9 first. The split migration rehearses on a restored copy of a stopped backup, then turns the installation into an Ops server and a joined Agent server. The Ops server keeps the original address, accounts and passkeys. Node agents keep working through temporary routes until you point them at the Agent server. Two servers on one machine are not isolated from each other; that takes separate machines. From Hive 4.0.2, a new Agent server on another machine can take over a Hive 3 installation's Emberpath and HiveMem stores after review.",
+  text: "Hive 4.0.11 retires Suite 3 migration. Keep your original signed controller and backups for recovery. To start a new tenant, use separate hosts and empty installation directories.",
   href: `https://github.com/HiveMagnus/Hive/blob/v${HIVE_SUITE_VERSION}/deployment/SPLIT_MIGRATION.md`,
 };
 
@@ -437,7 +437,7 @@ export const areas: Record<ProjectId, Area> = {
     title: "Measure it before you trust it.",
     copy: "Lucent treats an agent's reasoning as something to test. A study commits forecasts before the answers, compares a candidate strategy with a baseline on held-out packets, and promotes it only if it wins without regressions.",
     points: ["Starts off; four modes, raised one step at a time", "Agent-written strategies pass a safety screen or wait for an operator", "Evidence is append-only, in the profile's own journal"],
-    extra: '<p>Lucent 0.3 is young. Its <a href="https://github.com/HiveMagnus/Lucent/blob/v0.3.2/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
+    extra: '<p>Lucent 0.4 includes controlled studies and opt-in preference replay. Its <a href="https://github.com/HiveMagnus/Lucent/blob/v0.4.0/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
   },
   ardentstudio: {
     captures: [],

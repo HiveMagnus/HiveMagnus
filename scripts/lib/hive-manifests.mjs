@@ -50,8 +50,10 @@ export async function readSignedSuiteManifest(version, read) {
     if (!isProtocol(link?.protocol) || !Array.isArray(link.accepts) || !link.accepts.length ||
         new Set(link.accepts).size !== link.accepts.length || !link.accepts.every(isProtocol) || !link.accepts.includes(link.protocol) ||
         !imageDigest(link.toolImage) || link.toolImage !== manifest.components["hive-registry"]?.image ||
-        typeof upgrade?.minSuiteFrom !== "string" || !/^\d+\.\d+\.\d+$/.test(upgrade.minSuiteFrom) ||
-        compareVersions(upgrade.minSuiteFrom, version) >= 0) {
+        (compareVersions(version, "4.0.10") > 0
+          ? !isDeepStrictEqual(upgrade, { sameKindOnly: true })
+          : typeof upgrade?.minSuiteFrom !== "string" || !/^\d+\.\d+\.\d+$/.test(upgrade.minSuiteFrom) ||
+            compareVersions(upgrade.minSuiteFrom, version) >= 0)) {
       throw new Error(`${tag}: the Ops manifest has an invalid link or upgrade contract`);
     }
     if (other.controllerSHA256 !== manifest.controllerSHA256 ||

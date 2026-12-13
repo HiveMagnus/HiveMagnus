@@ -122,3 +122,24 @@ for (const [name, change, problem] of [
     await assert.rejects(readSignedSuiteManifest(split, read), problem);
   });
 }
+
+test("4.0.11 and later require matching same-kind upgrade rules", async () => {
+  const { read, resign, ops, agents } = fixture();
+  const version = "4.0.11";
+  const verify = () => readSignedSuiteManifest(version, read);
+  const writePair = () => {
+    resign("releases/4.0.11.json", { ...ops, version });
+    resign("releases/agents/4.0.11.json", { ...agents, version });
+  };
+  writePair();
+  await assert.rejects(verify(), /invalid link or upgrade contract/);
+  ops.upgrade = { sameKindOnly: true };
+  writePair();
+  await assert.rejects(verify(), /differs from Ops/);
+  agents.upgrade = { sameKindOnly: true };
+  writePair();
+  await verify();
+  ops.upgrade.minSuiteFrom = bridge;
+  writePair();
+  await assert.rejects(verify(), /invalid link or upgrade contract/);
+});

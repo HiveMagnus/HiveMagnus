@@ -83,7 +83,7 @@ export function compatibilityMarkdown(data) {
     const previous = published[index + 1];
     const rules = previous && major(previous.version) === major(release.version) ? crossedRules(data, previous.version, release.version) : [];
     const link = upgradingLink(data, release);
-    const upgrade = !previous ? "—" : rules.length ? `from ${previous.version}: flag for ${rules.map(rule => rule.appliesTo).join("; ")}` : major(previous.version) !== major(release.version) ? `from ${previous.version}: split migration, not an in-place upgrade` : `from ${previous.version}: no flag`;
+    const upgrade = !previous ? "—" : rules.length ? `from ${previous.version}: flag for ${rules.map(rule => rule.appliesTo).join("; ")}` : major(previous.version) !== major(release.version) ? `from ${previous.version}: Suite 3 conversion retired` : `from ${previous.version}: no flag`;
     lines.push(`| ${link ? `[${release.version}](${link})` : release.version} | ${release.published} | ${columns.map(([key]) => pinnedVersion(release, key) ?? "—").join(" | ")} | ${upgrade} |`);
   });
   lines.push("");
