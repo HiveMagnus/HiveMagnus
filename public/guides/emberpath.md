@@ -4,6 +4,8 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/Emberpath) · [README](https://github.com/HiveMagnus/Emberpath#readme)
 
+**{{hm.version:emberpath}} in Hive {{hm.suite}}.** An exact three-part TypeSafe Jev version pin now rejects a mismatched direct response. Choose a rolling channel only when a model change is acceptable.
+
 ## Responsibility
 
 Clients talk to one endpoint. Emberpath picks an upstream provider, fails over when it is safe to, enforces per-key quotas and records a trace for every request, with a separate administration API. Ollama, llama.cpp and hosted APIs are independently operated dependencies: it routes to them and never installs or manages them. Its model endpoints stay separate from HiveMem's memory endpoints.
@@ -101,7 +103,7 @@ Provider requests no longer follow redirects. A provider behind a redirect, such
 
 ## Run it on its own
 
-Use the [Oathweave container network](https://hivemagnus.com/guides/oathweave.md#run-it-on-its-own) and configure [direct browser authorization](https://github.com/HiveMagnus/Emberpath/blob/v2.16.0/docs/OATHWEAVE.md) for administrators. The example disables local passwords. Place the listener certificate and key at `tls/server.crt` and `tls/server.key`, and the CA for Oathweave at `tls/oathweave-ca.crt`. Allow uid 1000 to read these files.
+Use the [Oathweave container network](https://hivemagnus.com/guides/oathweave.md#run-it-on-its-own) and configure [direct browser authorization](https://github.com/HiveMagnus/Emberpath/blob/v{{hm.version:emberpath}}/docs/OATHWEAVE.md) for administrators. The example disables local passwords. Place the listener certificate and key at `tls/server.crt` and `tls/server.key`, and the CA for Oathweave at `tls/oathweave-ca.crt`. Allow uid 1000 to read these files.
 
 ```bash
 umask 077
@@ -119,10 +121,10 @@ TLS_KEY_PATH=/config/tls/server.key
 NODE_EXTRA_CA_CERTS=/config/tls/server.crt
 EOF
 docker run --rm --network oathweave -v emberpath-data:/data -v "$PWD/tls:/config/tls:ro" \
-  --env-file emberpath.env ghcr.io/hivemagnus/emberpath:2.16.0 check
+  --env-file emberpath.env ghcr.io/hivemagnus/emberpath:{{hm.version:emberpath}} check
 docker run -d --name emberpath --network oathweave \
   -p 127.0.0.1:4020:4020 -p 127.0.0.1:9443:9443 -v emberpath-data:/data \
-  -v "$PWD/tls:/config/tls:ro" --env-file emberpath.env ghcr.io/hivemagnus/emberpath:2.16.0
+  -v "$PWD/tls:/config/tls:ro" --env-file emberpath.env ghcr.io/hivemagnus/emberpath:{{hm.version:emberpath}}
 ```
 
 Expected result: `check` validates configuration, TLS and Oathweave reachability and starts nothing. Once the container is healthy, `curl --cacert tls/server.crt https://localhost:4020/health` answers, with the OpenAI-compatible API at `https://localhost:4020/v1` and the administration API at `https://localhost:9443/api`. Emberpath has no web UI of its own: it is managed through its administration API, or through HiveXUI in the suite. Non-API paths on the administration listener serve a short page pointing to HiveXUI, or redirect there when `HIVEXUI_URL` is set. Browser sign-in also needs the `OATHWEAVE_ISSUER`, `OATHWEAVE_JWKS_URL` and `OATHWEAVE_USERINFO_URL` settings, which this example does not set and the README's [Oathweave browser sign-in](https://github.com/HiveMagnus/Emberpath/blob/v2.15.0/README.md#oathweave-browser-sign-in) section describes; without them a step-up answers `503 STEP_UP_UNAVAILABLE`. See the README for keys, public URLs and HiveMem.
@@ -131,6 +133,6 @@ Expected result: `check` validates configuration, TLS and Oathweave reachability
 
 Reviewed 2026-11-06 against `main` commit `d5fbb8855a70223972f6e2981fb97f9b2b36ba9b`, documentation added after tag `v2.0.1`: [README](https://github.com/HiveMagnus/Emberpath/blob/d5fbb8855a70223972f6e2981fb97f9b2b36ba9b/README.md). The commands follow its container example and were run with throwaway containers, together with the Oathweave example, against the image the [2.0.1 release](https://github.com/HiveMagnus/Emberpath/releases/tag/v2.0.1) publishes, which Hive 2.0.0 and 2.0.1 installed; the release attaches no other files. Original attribution and migration history are preserved. License: Apache-2.0.
 
-Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, Emberpath runs on Agent servers. Emberpath 2.15.0 adds `OATHWEAVE_AUDIENCE` (an Agent server sets `emberpath@<serverId>`) and `EMBERPATH_IAM_BRIDGE=off`, which stops every call to Oathweave's administration API, and lets an assigned Ops user administer a linked Agent server without a local administrator account. [Tagged release notes](https://github.com/HiveMagnus/Emberpath/blob/v2.15.0/CHANGELOG.md).
+Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). An exact three-part TypeSafe Jev version pin now rejects a mismatched direct response. Choose a rolling channel only when a model change is acceptable.
 
 Earlier release records for this guide are kept in the site repository's [emberpath release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/emberpath.md); what each Emberpath release changed is in its [changelog](https://github.com/HiveMagnus/Emberpath/blob/main/CHANGELOG.md).

@@ -4,7 +4,7 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/ArdentStudio) · [Release 0.15.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.15.0) · [Release 0.10.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.10.0) · [Release 0.9.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.9.0) · [Release 0.8.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.8.0) · [Release 0.7.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.7.0) · [Release 0.6.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.1) · [Release 0.6.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.0) · [Release 0.5.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.5.1) · [npm package](https://www.npmjs.com/package/@hivemagnus/ardent-studio) · [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/README.md) · [Lucent guide](https://hivemagnus.com/guides/lucent.md)
 
-**0.15.0 in Hive 4.0.11.** Cognitive Lab now checks the studies supported by each profile. Operators can follow campaign progress, pause a campaign or cancel it when the profile offers those controls.
+**0.15.0 in Hive {{hm.suite}}.** Cognitive Lab now checks the studies supported by each profile. Operators can follow campaign progress, pause a campaign or cancel it when the profile offers those controls.
 
 ## New in 0.14.0
 
@@ -119,7 +119,7 @@ Expected result: the service listens on `127.0.0.1:8097` by default and serves i
 - [Conductor](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/CONDUCTOR.md)
 - [Oathweave account links](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OATHWEAVE.md)
 - [Operations and backups](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OPERATIONS.md)
-- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.7.0/docs/ARDENT.md#lucent-operator-routes-studio-7)
+- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.7.1/docs/ARDENT.md#lucent-operator-routes-studio-7)
 - [Hive 4: install the Ops server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md)
 - [Hive 3 full profile: Ardent Project Studio](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/FULL.md#ardent-project-studio)
 - [Repository instructions](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/AGENTS.md)

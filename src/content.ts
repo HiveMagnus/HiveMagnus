@@ -350,7 +350,7 @@ export const deployments: [Deployment, Deployment] = [
 export const afterInstall: { title: string; text: string; code?: string }[] = [
   { title: "Sign in on Ops", text: "Open Hive:Magnus Ops at its HTTPS address and sign in with the bootstrap account you named during setup. Add a passkey or an authenticator app, then create an account for each person. Each Agent server's UI sends you to Ops to sign in, with the same account." },
   { title: "Give people a role", text: "In <strong>Access</strong> on Hive:Magnus Ops, give each person the role they should have on each Agent server. Access is granted server by server." },
-  { title: "Keep each server current", text: "Upgrade, back up and rehearse restores for each server on its own schedule with <code>hive.sh</code>. Upgrading one server does not upgrade the others." },
+  { title: "Keep each server current", text: "Upgrade Ops first, then each Agent server. For native agents installed by Hive, use <code>--ops-config</code> to include their profiles in the upgrade backup." },
 ];
 export const coming3x = {
   title: "Already running Hive 3?",
@@ -437,7 +437,7 @@ export const areas: Record<ProjectId, Area> = {
     title: "Measure it before you trust it.",
     copy: "Lucent treats an agent's reasoning as something to test. A study commits forecasts before the answers, compares a candidate strategy with a baseline on held-out packets, and promotes it only if it wins without regressions.",
     points: ["Starts off; four modes, raised one step at a time", "Agent-written strategies pass a safety screen or wait for an operator", "Evidence is append-only, in the profile's own journal"],
-    extra: '<p>Lucent 0.4 includes controlled studies and opt-in preference replay. Its <a href="https://github.com/HiveMagnus/Lucent/blob/v0.4.0/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
+    extra: '<p>Lucent 0.6 supports controlled studies and opt-in saved choices. Its <a href="https://github.com/HiveMagnus/Lucent/blob/v0.6.0/ACCEPTANCE.md">acceptance ledger</a> separates what has run live from what has fixture coverage only, and much of the monitoring of ordinary tasks is in the second group. The figure is a drawing of the four modes, not a screen capture.</p>',
   },
   ardentstudio: {
     captures: [],
