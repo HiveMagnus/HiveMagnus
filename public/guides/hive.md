@@ -49,6 +49,9 @@ The [compatibility matrix](https://hivemagnus.com/compatibility.md) lists the di
 
 ### What recent releases changed
 
+- **4.0.14** Requires coordinated backup for installer-owned native Agents. Magnus 4.7.1 and HiveXUI 0.28.0 expose automatic APT updates on eligible nodes.
+- **4.0.13** Adds preference recovery, exact Jev version checks and reviewed list 4 with Lucent 0.6.0. The [Codex Memory preview](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/docs/RELEASING.md#optional-codex-memory) is a separate opt-in.
+- **4.0.12** Adds decision review and history with explicit owner approval. Disputed preferences are withheld.
 - **4.0.11** Retires Suite 3 conversion and replaces the unpublished 4.0.10 tag. Adds the Ops review of a fresh Ardent node, scoped Actors links, linked audit collection, credential rotation and link health checks. Upgrade Ops with `--allow-migrations` for Oathweave. Restore the prior backup for a return to 4.0.9.
 - **4.0.9** Preserves browser source addresses for Tailscale access to both consoles.
 - **4.0.8** Supports a separate management hostname on each server.
@@ -181,19 +184,22 @@ An installation migrated with `hive.sh migrate-native` keeps its accounts, roles
 
 ## Upgrade
 
-Return to the original launcher checkout. It selects and retains the new release controller; use an exact version instead of `latest` to review and apply a specific release. An upgrade shows its plan and requires confirmation:
+Back up and rehearse recovery on both servers before upgrading. Keep the original signed controllers. From 4.0.13, upgrade Ops first and check sign-in and product health. This upgrade requires no migration flag.
 
 ```bash
-./hive.sh upgrade --config installation.json --release latest
+./hive.sh upgrade --config ops.json --release {{hm.suite}}
+./hive.sh doctor --config ops.json --release {{hm.suite}}
 ```
 
-In Hive 4, upgrade the Ops server first, then each Agent server with its existing configuration. From 4.0.7 an Agent server joined on 4.0.1 or later upgrades in place: the controller checks the active link to the Ops server, takes a stopped backup and rehearses the release on a copy before activating it. Then send the new inventory to the Ops server:
+Then upgrade one linked Agent at a time. If Hive installed the native agent, use the Agent installation owner and supply the owning Ops configuration through a trusted controller. The controller needs access to both hosts. Check the Ops configuration names the running release.
 
 ```bash
-./hive.sh link sync --config installation.json --release VERSION
+./hive.sh upgrade --config agents.json --ops-config ops.json --release {{hm.suite}}
+./hive.sh link sync --config agents.json --release {{hm.suite}}
+./hive.sh doctor --config agents.json --release {{hm.suite}}
 ```
 
-Add `--ops-config PATH` to the upgrade to include installer-owned native agent profiles. To return to the previous release, restore the verified pre-change archive with its original signed controller. See [Upgrading an existing Agent server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#upgrading-an-existing-agent-server).
+Verify current inventory in Ops and confirm that the backup receipt includes the expected native profiles. A stores-only backup cannot restore them. Rehearse the exact archive with the matching controller before restoring it. See [Agent upgrades](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#upgrading-an-existing-agent-server) and [native recovery](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/BACKUPS.md#magnus-managed-native-profiles).
 
 Hive 4.0.11 retires Suite 3 conversion. Preserve historical backups and their original signed controllers. A new tenant needs empty installation directories.
 
@@ -359,8 +365,6 @@ The npm launcher `@hivemagnus/hive` and the other 1.x npm packages are the legac
 
 Reviewed 2026-11-14 against tag `v3.8.0`, commit `2fe6f690556ff75d47b76301eb6cc8e5c25a4a91`: [README](https://github.com/HiveMagnus/Hive/blob/v3.8.0/README.md), [deployment overview](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/README.md), [installation guide](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/QUICKSTART.md), [full profile](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/FULL.md), [native migration](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/MIGRATE_NATIVE.md), [backups](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/BACKUPS.md), [upgrading](https://github.com/HiveMagnus/Hive/blob/v3.8.0/UPGRADING.md), [advisory remediation](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/ADVISORY_REMEDIATION.md), [releasing](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/RELEASING.md), [Hive Registry API](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/hive-registry-api.md), [release launcher](https://github.com/HiveMagnus/Hive/blob/v3.8.0/scripts/suite/release-launcher.sh), the [changelog](https://github.com/HiveMagnus/Hive/blob/v3.8.0/CHANGELOG.md) entries for 3.0.0 to 3.8.0, `releases/3.8.0.json` and the `hive.sh --help` text. No installation command was run for this review. Release notes: [3.8.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.8.0). The default command clones the launcher and uses `--release latest`; exact versions remain supported. Follow current docs for later releases. License: Apache-2.0.
 
-Release update, 2026-12-12: [Hive 4.0.7](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.7) keeps the 4.0.6 pins and adds in-place Agent server upgrades; the Upgrade section was reviewed against its `UPGRADING.md` and `deployment/AGENT_SERVERS.md`, and no command was run.
-
-Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). Hive 4 installs an Ops server and joined Agent servers from two signed manifests, and an existing Hive 3 installation splits from 3.25.9. The guide's install, release and upgrade sections were reviewed against the tag's `deployment/OPS.md`, `AGENT_SERVERS.md`, `SPLIT_MIGRATION.md`, `FIREWALL.md`, `QUICKSTART.md`, `UPGRADING.md` and both manifests; no command was run. Sections not named here still describe the single-installation procedures that the tag's `QUICKSTART.md` keeps for the Hive 3 bridge. [Tagged release notes](https://github.com/HiveMagnus/Hive/blob/v4.0.6/CHANGELOG.md).
+Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). Upgrade Ops first. An Agent upgrade with an installer-owned native account now requires the owning Ops configuration.
 
 Earlier release records for this guide are kept in the site repository's [hive release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hive.md); what each Hive release changed is in its [changelog](https://github.com/HiveMagnus/Hive/blob/main/CHANGELOG.md).

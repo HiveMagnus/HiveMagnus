@@ -25,3 +25,5 @@ Release update, 2026-12-01: [Hive 3.20.2](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/releases/tag/v3.21.3) pins HiveMem 1.13.1. The product image includes OpenSSL 4.0.4. This upgrade requires no data migration from 1.13.0. [Tagged changelog](https://github.com/ChefTaco/HiveMem/blob/v1.13.1/CHANGELOG.md)
 
 Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). HiveMem recovers large Qdrant collections and reports the oldest queued job without assembling the full backlog. [Tagged release notes](https://github.com/HiveMagnus/HiveMem/blob/v1.15.2/CHANGELOG.md).
+
+Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, HiveMem and its Qdrant run on Agent servers. HiveMem 1.16.0 adds `OATHWEAVE_AUDIENCE` (an Agent server sets `hivemem@<serverId>`), and a linked Agent server creates a local operator record for an assigned Ops user on first use. [Tagged release notes](https://github.com/HiveMagnus/HiveMem/blob/v1.16.0/CHANGELOG.md).
