@@ -143,6 +143,14 @@ async function checkBrowser(page) {
     assert(new URL(page.url()).hash === `#interface-${id}`, `${name} product jump`);
     assert(await panel.locator(".product-alone p").textContent().then(t => t.length > 20), `${name} says how to use it on its own or in the suite`);
     assert(await panel.getByRole("link", { name: /Read the guide/ }).getAttribute("href").then(href => /^\/guides\/[a-z-]+\.md$/.test(href)), `${name} guide link`);
+    if (id === "magnus") {
+      const alone = await panel.locator(".product-alone").textContent();
+      assert(alone.includes("Control API") && alone.includes("/fleet"), "Standalone Magnus distinguishes the API from HiveXUI");
+    }
+    if (id === "chattermost") {
+      await panel.locator("summary").click();
+      assert(await panel.locator(".interface-limit").innerText().then(t => t.includes("push proxy")), "ChatterMost explains how to enable mobile push");
+    }
     if (id === "emberfold") {
       assert(await panel.locator(".screen-terminal pre").textContent().then(t => t.includes('"fits": true')), "Actual Emberfold CLI excerpt");
     } else if (id === "lucent") {
@@ -198,6 +206,12 @@ async function checkBrowser(page) {
     for (let step = 2; step <= count; step++) {
       await page.getByRole("button", { name: "Next step →" }).click();
       assert(await page.locator(".step-head").textContent().then(t => t.includes(`STEP 0${step}`)), `${name} step ${step}`);
+      if (name === "Magnus" && step === 2) {
+        const retirement = page.locator('#demo-panel a[href="/guides/magnus.md#upgrade-to-magnus-5"]');
+        assert(await retirement.isVisible(), "Magnus walkthrough links to dashboard retirement");
+        const guide = await page.request.get(await retirement.evaluate(link => link.href));
+        assert(guide.ok() && (await guide.text()).includes("## Upgrade to Magnus 5"), "Magnus retirement instructions are available");
+      }
       assert(await page.locator("#demo-panel").evaluate(el => el === document.activeElement), `${name} step focus`);
     }
     assert(await page.getByRole("button", { name: "Next step →" }).isDisabled(), `${name} final boundary`);

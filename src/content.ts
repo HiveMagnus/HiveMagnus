@@ -201,7 +201,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "Cindertrace", how: "optional observations, fleet context, and approved host response" },
       { to: "Embermend", how: "required execution boundary for independently authorized remediation" },
     ],
-    alone: { label: "On its own", code: "npx @hivemagnus/magnus init", text: "The fleet manager and its own console on one host, without Hive." },
+    alone: { label: "On its own", code: "npx @hivemagnus/magnus@5.0.0 init", text: "Magnus 5 installs the Control API. For browser access, use HiveXUI at /fleet." },
   },
   embermend: {
     name: "Embermend",
@@ -241,7 +241,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Conversation · channels",
     job: "A self-hosted place for people and agents to talk",
     detail:
-      "A Mattermost-compatible chat backend for channels, direct messages, threads, and agent conversations. In Hive 4 it runs on Agent servers with the full profile, and its browser interface is a section of Hive:Magnus Agents. The official Mattermost mobile and desktop apps connect directly, and the product keeps a small web UI that the desktop app loads and recovery relies on. Background mobile push and calls are not implemented.",
+      "A Mattermost-compatible chat backend for channels, direct messages, threads, and agent conversations. In Hive 4 it runs on Agent servers with the full profile, and its browser interface is a section of Hive:Magnus Agents. The official Mattermost mobile and desktop apps connect directly, and the product keeps a small web UI that the desktop app loads and recovery relies on. Configure a push proxy for background mobile notifications. Calls are unsupported.",
     href: "https://github.com/HiveMagnus/ChatterMost",
     guide: "/guides/chattermost.md",
     connections: [
@@ -365,7 +365,7 @@ export const developerPieces: DevPiece[] = [
   { title: "Agent memory", code: "npm i @hivemagnus/hivemem-sdk", text: "TypeScript client for HiveMem's REST memory API; a Python SDK is in its repository.", href: "/guides/hivemem.md", label: "HiveMem guide" },
   { title: "Token verification", code: "npm i @hivemagnus/hive-iam-sdk", text: "Verify Oathweave tokens and enforce roles in a Node.js or Hono service. Oathweave speaks OAuth 2.0 and OpenID Connect.", href: "/guides/oathweave.md", label: "Oathweave guide" },
   { title: "Context fitting", code: "npm i @hivemagnus/emberfold", text: "Fit context to a token budget inside your own agent loop, with protected spans kept intact.", href: "/guides/emberfold.md", label: "Emberfold guide" },
-  { title: "A fleet manager", code: "npx @hivemagnus/magnus init", text: "Run Magnus and its own console on one host, without Hive.", href: "/guides/magnus.md", label: "Magnus guide" },
+  { title: "A fleet manager", code: "npx @hivemagnus/magnus@5.0.0 init", text: "Run the Magnus Control API on one host. Add HiveXUI for browser access.", href: "/guides/magnus.md", label: "Magnus guide" },
   { title: "A shared server kit", code: "npm i @hivemagnus/hive-common", text: "What the suite's services share: Oathweave token verification, the error envelope, health, request context, the Hive Registry client, logging and events.", href: "https://github.com/HiveMagnus/HiveCommon#readme", label: "HiveCommon README" },
   { title: "A DOCX codec", code: "npm i @hivemagnus/canvas-word-codec", text: "Convert DOCX to a validated Word exchange document and back, headless; its sibling engine renders and edits it on a canvas (MIT forks of canvas-editor).", href: "https://github.com/HiveMagnus/canvas-word#readme", label: "canvas-word README" },
 ];
@@ -475,7 +475,7 @@ export const areas: Record<ProjectId, Area> = {
     title: "Keep the conversation together.",
     copy: "Channels, direct messages, threads, files and search for people and agents, in a Mattermost-compatible service.",
     points: ["Talk in channels and threads", "Connect an agent gateway", "Use compatible mobile and desktop apps"],
-    extra: '<p class="interface-limit">Background mobile push and calls are not implemented. Native Mattermost sessions remain available for the official apps.</p>',
+    extra: '<p class="interface-limit">Mobile notifications require a push proxy when the app is in the background. Calls are unsupported.</p>',
   },
 };
 

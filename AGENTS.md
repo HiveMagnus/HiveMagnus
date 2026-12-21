@@ -86,9 +86,9 @@ This policy applies to Hive products. Cloudflare Pages still deploys site change
   release changes. Do not claim a release or production readiness that the owning repository's
   docs do not.
 - HiveXUI is the one browser UI of a Hive installation: show product screens as areas of
-  HiveXUI and call it "the UI", never a console. Product APIs stay usable on their own; a
-  product's own retained UI (the standalone Magnus console, the Cindertrace console and lab) is
-  described as that product's, not as HiveXUI.
+  HiveXUI and call it "the UI", never a console. Product APIs stay usable on their own. Magnus 5 uses
+  HiveXUI at `/fleet`. Standalone Cindertrace and its lab use HiveXUI in local mode.
+  ChatterMost retains its native web client for standalone and desktop use.
 - Ardent has its own repository and guide and can be managed by Magnus; it is headless and its
   section shows Magnus mission control. In Hive 4 its profiles run on Agent servers; the Ops
   server refuses them. Emberfold shows a verified CLI excerpt. Lucent and
