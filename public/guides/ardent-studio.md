@@ -2,9 +2,9 @@
 
 > Team projects for Ardent agents: team assignment, the conversation room, deliverable review and the Cognitive Lab for agents that run Lucent, as the Studio section of HiveXUI.
 
-[Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/ArdentStudio) · [Release 0.15.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.15.0) · [Release 0.10.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.10.0) · [Release 0.9.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.9.0) · [Release 0.8.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.8.0) · [Release 0.7.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.7.0) · [Release 0.6.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.1) · [Release 0.6.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.0) · [Release 0.5.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.5.1) · [npm package](https://www.npmjs.com/package/@hivemagnus/ardent-studio) · [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/README.md) · [Lucent guide](https://hivemagnus.com/guides/lucent.md)
+[Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/ArdentStudio) · [Release {{hm.version:ardentstudio}}](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v{{hm.version:ardentstudio}}) · [Release 0.10.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.10.0) · [Release 0.9.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.9.0) · [Release 0.8.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.8.0) · [Release 0.7.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.7.0) · [Release 0.6.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.1) · [Release 0.6.0](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.6.0) · [Release 0.5.1](https://github.com/HiveMagnus/ArdentStudio/releases/tag/v0.5.1) · [npm package](https://www.npmjs.com/package/@hivemagnus/ardent-studio) · [README](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/README.md) · [Lucent guide](https://hivemagnus.com/guides/lucent.md)
 
-**0.15.0 in Hive {{hm.suite}}.** Cognitive Lab now checks the studies supported by each profile. Operators can follow campaign progress, pause a campaign or cancel it when the profile offers those controls.
+**{{hm.version:ardentstudio}} in Hive {{hm.suite}}.** Open a Word deliverable to review headings and tables. Select a paragraph or a passage in a table cell to comment on it. Download the original if a preview is unavailable.
 
 ## New in 0.14.0
 
@@ -31,7 +31,7 @@ Each product keeps its own records. Studio owns projects, templates, team revisi
 - **Studies (0.10.0 and 0.11.0).** `GET /agents/:ref/cognition` says whether the profile advertises Lucent. Studies run as ordinary Ardent tasks through Magnus: `POST …/cognition/runs` (and `…/cancel`) with `study` `evidence-selection/1`, `future-effective/1` or, from 0.11.0, `evidence-selection/2` (Lucent's current suite id; `evidence-selection/1` still works) and `evidence-selection/calibrate` (Lucent's calibration run), and `GET …/cognition/runs/:runId` reads their `lucent_*` events. From 0.10.0 operators can also save matched comparison reports to a project and select a reviewed Lucent package when deploying a definition (**Create agent from definition**).
 - **A copy of the relay contract (0.11.0).** Studio keeps its own copy of Magnus's Lucent relay routes and schemas, identical to Magnus's, because the `@hivemagnus/magnus-contracts` release that holds them was not published when 0.11.0 was made; a later release replaces the copy, with nothing to do when upgrading.
 
-Neither release changes a setting. See the [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/CHANGELOG.md), the Agents section of the [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/API.md#agents), Magnus's [Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.2.3/docs/ARDENT.md#lucent-operator-routes-studio-7) and the [Lucent guide](https://hivemagnus.com/guides/lucent.md).
+Neither release changes a setting. See the [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/CHANGELOG.md), the Agents section of the [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/docs/API.md#agents), Magnus's [Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.2.3/docs/ARDENT.md#lucent-operator-routes-studio-7) and the [Lucent guide](https://hivemagnus.com/guides/lucent.md).
 
 ## New in 0.6 to 0.9
 
@@ -114,20 +114,20 @@ Expected result: the service listens on `127.0.0.1:8097` by default and serves i
 
 ## Full instructions
 
-- [Configuration, architecture and API](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/README.md)
-- [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/API.md)
-- [Conductor](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/CONDUCTOR.md)
-- [Oathweave account links](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OATHWEAVE.md)
-- [Operations and backups](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/docs/OPERATIONS.md)
-- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v4.7.1/docs/ARDENT.md#lucent-operator-routes-studio-7)
+- [Configuration, architecture and API](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/README.md)
+- [API reference](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/docs/API.md)
+- [Conductor](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/docs/CONDUCTOR.md)
+- [Oathweave account links](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/docs/OATHWEAVE.md)
+- [Operations and backups](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/docs/OPERATIONS.md)
+- [Magnus: Lucent operator routes](https://github.com/HiveMagnus/Magnus/blob/v{{hm.version:magnus}}/docs/ARDENT.md#lucent-operator-routes-studio-7)
 - [Hive 4: install the Ops server](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md)
 - [Hive 3 full profile: Ardent Project Studio](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/FULL.md#ardent-project-studio)
-- [Repository instructions](https://github.com/HiveMagnus/ArdentStudio/blob/v0.15.0/AGENTS.md)
+- [Repository instructions](https://github.com/HiveMagnus/ArdentStudio/blob/v{{hm.version:ardentstudio}}/AGENTS.md)
 
 ## Source review
 
 Reviewed 2026-11-12 against tag `v0.2.0`, commit `7f1279f2726ad9665c1de24eb5168d98548bb8a1`, the version Hive `v3.1.1` pins: [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.2.0/README.md) and [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v0.2.0/CHANGELOG.md), with the Hive [full-profile guide](https://github.com/HiveMagnus/Hive/blob/v3.1.1/deployment/FULL.md#ardent-project-studio) and `releases/3.1.1.json`. The later `v0.2.1` security patch requires the patched Node.js lines and updates Hono; its README changes only the Node.js requirement. No installation command was run against an operational environment. License: Apache-2.0.
 
-Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). Ardent Project Studio 0.14.0 runs on the Ops server and keeps each project on the HiveMem Agent server chosen for it. Since 0.13.1 it updated the HiveMem SDK and the Magnus browser contracts (0.13.2) and added store schema 18, which the split from Hive 3.25.9 applies when it assigns existing projects to an Agent server. No installation or migration command was run for this review. [Tagged release notes](https://github.com/HiveMagnus/ArdentStudio/blob/v0.14.0/CHANGELOG.md).
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Open a Word deliverable to review headings and tables. Select a paragraph or a passage in a table cell to comment on it. Download the original if a preview is unavailable.
 
 Earlier release records for this guide are kept in the site repository's [ardent-studio release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/ardent-studio.md); what each Ardent Project Studio release changed is in its [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/main/CHANGELOG.md).

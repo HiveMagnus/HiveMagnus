@@ -24,7 +24,7 @@ export const demos: Record<DemoId, Demo> = {
       "Lucent is an optional Ardent extension, offered when you create an agent. It starts off and does nothing until you choose a mode. A study runs as an ordinary Ardent task on the agent's own model and keeps its evidence in the profile's journal.",
     requires: [
       `Hive ${HIVE_SUITE_VERSION} with Magnus and Ardent Project Studio, and on the agent's node a Magnus host agent that reports Studio level 7 (this release pins ${pin("magnus-agent")})`,
-      "Ardent 3.8.0 or later; this release stages " + pin("ardent"),
+      "Ardent 3.10.3 or later in the 3.x line. Hive stages " + pin("ardent"),
       "A llama.cpp-compatible model endpoint for the agent",
     ],
     steps: [
@@ -132,7 +132,7 @@ export const demos: Record<DemoId, Demo> = {
     kicker: "Fleet manager",
     title: "Start with one host",
     intro:
-      "A Hive Ops server runs Magnus as the fleet section of HiveXUI, at /fleet. To run Magnus without Hive, this published installer sets up the server and its own Next.js console on a single host, then gives you a path to add managed nodes.",
+      "Run the Magnus 5 Control API on one Linux host and enroll the hosts you manage. If you already use Hive, open /fleet in HiveXUI on Ops and follow Hive’s signed upgrade path.",
     requires: [
       "Linux with systemd",
       "Node.js 24.22.3+ or 26.13.1+",
@@ -141,22 +141,22 @@ export const demos: Record<DemoId, Demo> = {
     steps: [
       {
         title: "Initialize",
-        text: "The installer creates a project in ~/.magnus, generates credentials and a self-signed certificate, and starts the server and console as systemd user services.",
-        code: "npx @hivemagnus/magnus init",
+        text: "The installer creates ~/.magnus, generates credentials and a self-signed certificate, starts the server as a systemd user service and prints the API URL.",
+        code: `npx @hivemagnus/magnus@${pin("magnus")} init`,
         note: "User services start at boot only with lingering enabled: <code>loginctl enable-linger $USER</code>.",
       },
       {
-        title: "Open the console",
-        text: "Use the URL and login printed by the installer. The generated password is printed once, so save it. The self-signed certificate is for evaluation.",
-        note: "This is the standalone path. In a Hive installation there is no separate Magnus UI to open: sign in to HiveXUI and choose Magnus.",
+        title: "Choose how to connect",
+        text: "Use the API directly, or configure HiveXUI with Oathweave sign-in and the Magnus browser routes. Open /fleet in HiveXUI to check inventory and permissions.",
+        note: "Magnus 5 retires the standalone dashboard. Before upgrading an older installation, follow the <a href='/guides/magnus.md#upgrade-to-magnus-5'>dashboard retirement guide</a>.",
       },
       {
         title: "Add a node",
-        text: "Register a Linux host in the console, then follow the agent setup instructions to enroll it once with a one-time token and start its service. From Magnus 3.0.0 no shared node secret is needed.",
+        text: "Register a Hive node with its HTTPS origin or an independent host with its management port. Enroll the agent with a one-time token, start the service and verify a signed heartbeat.",
         note: "Node registration and TLS configuration are host-specific. Follow the complete guide before enabling a remote agent.",
       },
     ],
-    guide: "https://github.com/HiveMagnus/Magnus#quick-start-standalone",
+    guide: `https://github.com/HiveMagnus/Magnus/blob/v${pin("magnus")}/README.md#quick-start-standalone`,
     guideLabel: "Magnus installation guide",
   },
   cindertrace: {

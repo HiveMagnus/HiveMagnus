@@ -27,3 +27,5 @@ Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). HiveMem recovers large Qdrant collections and reports the oldest queued job without assembling the full backlog. [Tagged release notes](https://github.com/HiveMagnus/HiveMem/blob/v1.15.2/CHANGELOG.md).
 
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, HiveMem and its Qdrant run on Agent servers. HiveMem 1.16.0 adds `OATHWEAVE_AUDIENCE` (an Agent server sets `hivemem@<serverId>`), and a linked Agent server creates a local operator record for an assigned Ops user on first use. [Tagged release notes](https://github.com/HiveMagnus/HiveMem/blob/v1.16.0/CHANGELOG.md).
+
+Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). Private preference revisions require durable storage. Reconcile interrupted writes before retrying. Deleted and withdrawn choices are protected, and internal revision markers stay out of normal memory views.

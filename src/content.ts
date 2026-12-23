@@ -164,7 +164,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "HiveMem", how: "private projections of development records" },
       { to: "Emberfold", how: "which sources reached the model, for attention fidelity" },
     ],
-    alone: { label: "On an Ardent profile", code: "plugins:\n  - '@hivemagnus/lucent'", text: "Needs Ardent 3.8.0 or later. In the suite, select Enable Lucent in New Agent instead." },
+    alone: { label: "On an Ardent profile", code: "plugins:\n  - '@hivemagnus/lucent'", text: "Needs Ardent 3.10.3 or later in the 3.x line. In the suite, select Enable Lucent in New Agent instead." },
   },
   ardentstudio: {
     name: "Ardent Project Studio",
@@ -201,7 +201,7 @@ export const projects: Record<ProjectId, Project> = {
       { to: "Cindertrace", how: "optional observations, fleet context, and approved host response" },
       { to: "Embermend", how: "required execution boundary for independently authorized remediation" },
     ],
-    alone: { label: "On its own", code: "npx @hivemagnus/magnus init", text: "The fleet manager and its own console on one host, without Hive." },
+    alone: { label: "On its own", code: `npx @hivemagnus/magnus@${pin("magnus")} init`, text: "Magnus 5 installs the Control API. For browser access, use HiveXUI at /fleet." },
   },
   embermend: {
     name: "Embermend",
@@ -241,7 +241,7 @@ export const projects: Record<ProjectId, Project> = {
     role: "Conversation · channels",
     job: "A self-hosted place for people and agents to talk",
     detail:
-      "A Mattermost-compatible chat backend for channels, direct messages, threads, and agent conversations. In Hive 4 it runs on Agent servers with the full profile, and its browser interface is a section of Hive:Magnus Agents. The official Mattermost mobile and desktop apps connect directly, and the product keeps a small web UI that the desktop app loads and recovery relies on. Background mobile push and calls are not implemented.",
+      "A Mattermost-compatible chat backend for channels, direct messages, threads, and agent conversations. In Hive 4 it runs on Agent servers with the full profile, and its browser interface is a section of Hive:Magnus Agents. The official Mattermost mobile and desktop apps connect directly, and the product keeps a small web UI that the desktop app loads and recovery relies on. Configure a push proxy for background mobile notifications. Calls are unsupported.",
     href: "https://github.com/HiveMagnus/ChatterMost",
     guide: "/guides/chattermost.md",
     connections: [
@@ -350,7 +350,7 @@ export const deployments: [Deployment, Deployment] = [
 export const afterInstall: { title: string; text: string; code?: string }[] = [
   { title: "Sign in on Ops", text: "Open Hive:Magnus Ops at its HTTPS address and sign in with the bootstrap account you named during setup. Add a passkey or an authenticator app, then create an account for each person. Each Agent server's UI sends you to Ops to sign in, with the same account." },
   { title: "Give people a role", text: "In <strong>Access</strong> on Hive:Magnus Ops, give each person the role they should have on each Agent server. Access is granted server by server." },
-  { title: "Keep each server current", text: "Upgrade Ops first, then each Agent server. For native agents installed by Hive, use <code>--ops-config</code> to include their profiles in the upgrade backup." },
+  { title: "Keep each server current", text: "Moving from Hive 4.0 to 4.1? Review the <a href='/guides/hive.md#upgrade'>Magnus callback journal migration</a> on Ops first. Verify signed heartbeats before upgrading each Agent server. Use <code>--ops-config</code> for native agents installed by Hive." },
 ];
 export const coming3x = {
   title: "Already running Hive 3?",
@@ -365,7 +365,7 @@ export const developerPieces: DevPiece[] = [
   { title: "Agent memory", code: "npm i @hivemagnus/hivemem-sdk", text: "TypeScript client for HiveMem's REST memory API; a Python SDK is in its repository.", href: "/guides/hivemem.md", label: "HiveMem guide" },
   { title: "Token verification", code: "npm i @hivemagnus/hive-iam-sdk", text: "Verify Oathweave tokens and enforce roles in a Node.js or Hono service. Oathweave speaks OAuth 2.0 and OpenID Connect.", href: "/guides/oathweave.md", label: "Oathweave guide" },
   { title: "Context fitting", code: "npm i @hivemagnus/emberfold", text: "Fit context to a token budget inside your own agent loop, with protected spans kept intact.", href: "/guides/emberfold.md", label: "Emberfold guide" },
-  { title: "A fleet manager", code: "npx @hivemagnus/magnus init", text: "Run Magnus and its own console on one host, without Hive.", href: "/guides/magnus.md", label: "Magnus guide" },
+  { title: "A fleet manager", code: `npx @hivemagnus/magnus@${pin("magnus")} init`, text: "Run the Magnus Control API on one host. Add HiveXUI for browser access.", href: "/guides/magnus.md", label: "Magnus guide" },
   { title: "A shared server kit", code: "npm i @hivemagnus/hive-common", text: "What the suite's services share: Oathweave token verification, the error envelope, health, request context, the Hive Registry client, logging and events.", href: "https://github.com/HiveMagnus/HiveCommon#readme", label: "HiveCommon README" },
   { title: "A DOCX codec", code: "npm i @hivemagnus/canvas-word-codec", text: "Convert DOCX to a validated Word exchange document and back, headless; its sibling engine renders and edits it on a canvas (MIT forks of canvas-editor).", href: "https://github.com/HiveMagnus/canvas-word#readme", label: "canvas-word README" },
 ];
@@ -398,7 +398,7 @@ export const areas: Record<ProjectId, Area> = {
     captures: [{ label: "Users", file: "identity", alt: "HiveXUI Ops identity directory listing synthetic example.com users with roles and status" }],
     title: "One sign-in. Explicit links.",
     copy: "Users, roles, clients, service accounts, sessions and audit, alongside the identity that signs you in to everything else.",
-    points: ["Use PKCE and resource audiences", "Manage MFA, passkeys and recovery", "Link accounts by issuer and subject, never by email"],
+    points: ["Use PKCE and resource audiences", "Recover enrollment receipts for a selected Agent server", "Link accounts by issuer and subject, never by email"],
   },
   emberpath: {
     captures: [{ label: "Traces", file: "models", edition: "Agents", alt: "HiveXUI Agents request traces showing synthetic model requests, providers, outcomes and status codes" }],
@@ -409,8 +409,8 @@ export const areas: Record<ProjectId, Area> = {
   hivemem: {
     captures: [{ label: "Memories", file: "memories", edition: "Agents", alt: "HiveXUI Agents memory page showing synthetic memory records, sessions and agents" }],
     title: "Memory stays with its workspace.",
-    copy: "Search and create memories, then open sessions, webhooks, graph evidence, conflicts, consolidation and the reasoning queue.",
-    points: ["Control workspace access", "Inspect consolidation and queued work", "Retain independent storage and backups"],
+    copy: "Review a suggested correction alongside its evidence. Your decision leaves the source memory intact. Provider comparisons and image descriptions need permission and consent.",
+    points: ["Grant private projects individually", "Inspect consolidation and queued work", "Retain independent storage and backups"],
   },
   hiveskills: {
     captures: [{ label: "Skills", file: "skills", edition: "Agents", alt: "HiveXUI Agents skills catalogue listing synthetic skills with their descriptions" }],
@@ -442,15 +442,15 @@ export const areas: Record<ProjectId, Area> = {
   ardentstudio: {
     captures: [],
     title: "A project room for your agents.",
-    copy: "Assign a team of Ardent agents to a project, follow their conversation in the room and review what they deliver before it ships. Studio is a fullscreen section of HiveXUI.",
+    copy: "Assign a team of Ardent agents to a project, follow their conversation in the room and review what they deliver before it ships. In Word deliverables, select a paragraph or table passage to leave a comment.",
     points: ["Agents are reached only through Magnus", "A HiveMem workspace for each project", "The Cognitive Lab sits beside Team, Room and Agents"],
     extra: "<p>Studio needs Magnus with at least one Ardent agent, HiveMem and Oathweave. The figure is a drawing of its four areas, not a screen capture.</p>",
   },
   magnus: {
     captures: fleetCaptures,
     title: "Know your fleet.",
-    copy: "Magnus's browser pages are this section of HiveXUI, at /fleet: move from host inventory to the jobs, agents, and rollouts running across it.",
-    points: ["Review host health and the fleet map", "Operate jobs and managed agents", "Inspect changes in the audit log"],
+    copy: "Open /fleet in HiveXUI to check node health, run jobs and manage rollouts. Hive nodes use their server’s HTTPS address. Independent hosts keep their own management port.",
+    points: ["Check runtime versions and advisories", "Operate jobs and managed agents", "Preview and verify callback changes"],
     extra: `<div class="response-note"><h4>The web terminal stays off.</h4><p>It runs through a separate fleet gateway that holds the SSH key, so neither the browser nor the Magnus API does. Until you deploy it, HiveXUI offers no terminal. Opening one needs an ADMIN link, the terminal permission, identity verified in the last five minutes and an approved host key.</p><a href="https://github.com/HiveMagnus/Magnus/tree/main/services/fleet-gateway" target="_blank" rel="noopener noreferrer">Fleet gateway security model ${icon("external")}</a></div>`,
   },
   embermend: {
@@ -474,8 +474,8 @@ export const areas: Record<ProjectId, Area> = {
     captures: [{ label: "Channels", file: "chat", edition: "Agents", alt: "HiveXUI Agents chat showing a synthetic channel between fictional users" }],
     title: "Keep the conversation together.",
     copy: "Channels, direct messages, threads, files and search for people and agents, in a Mattermost-compatible service.",
-    points: ["Talk in channels and threads", "Connect an agent gateway", "Use compatible mobile and desktop apps"],
-    extra: '<p class="interface-limit">Background mobile push and calls are not implemented. Native Mattermost sessions remain available for the official apps.</p>',
+    points: ["Share PDF and DOCX files up to 10 MiB each", "Connect an agent gateway", "Use compatible mobile and desktop apps"],
+    extra: '<p class="interface-limit">Mobile notifications require a push proxy when the app is in the background. Calls are unsupported.</p>',
   },
 };
 

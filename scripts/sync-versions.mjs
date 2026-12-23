@@ -18,6 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { readSignedSuiteManifest } from "./lib/hive-manifests.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { hiveReleaseDates } from "./lib/release-dates.mjs";
 import { slug } from "./lib/markdown.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -38,9 +39,7 @@ const tags = gitText(args.hive, "tag", "-l", "v[0-9]*").split("\n").filter(tag =
   .filter(version => compare(version, "3.0.0") >= 0 && compare(version, current) <= 0).sort(compare);
 if (!tags.includes(current)) throw new Error(`Hive checkout has no tag v${current}; fetch its tags first.`);
 
-const response = await fetch("https://api.github.com/repos/HiveMagnus/Hive/releases?per_page=100", { headers: { accept: "application/vnd.github+json", "user-agent": "hivemagnus-site-sync" } });
-if (!response.ok) throw new Error(`GitHub API ${response.status} listing Hive releases`);
-const published = new Map((await response.json()).filter(release => !release.draft && !release.prerelease).map(release => [release.tag_name, release.published_at.slice(0, 10)]));
+const published = await hiveReleaseDates();
 if (!published.has(`v${current}`)) throw new Error(`v${current} is not a published Hive release.`);
 
 // Release sections of UPGRADING.md at the current tag, by version ("3.14.3") or minor line ("3.6").
