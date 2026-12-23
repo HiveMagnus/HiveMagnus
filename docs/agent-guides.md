@@ -514,3 +514,9 @@ Reviewed the signed Ops and Agent manifests, reviewed list 4, upgrade notes, Age
 ### Standalone Magnus 5 and ChatterMost clients, 2026-12-21
 
 Checked the [Magnus 5.0.0 installer](https://github.com/HiveMagnus/Magnus/blob/v5.0.0/packages/magnus/README.md), server README, node credentials, dashboard retirement procedure and [HiveXUI 0.31.0 Fleet coverage](https://github.com/HiveMagnus/HiveXUI/blob/v0.31.0/src/modules/magnus/PORTING.md). Updated standalone setup, walkthroughs and UI guidance. Verified the signatures of both Hive 4.0.20 manifests and recorded their separate pins in the Magnus source review. The site’s suite compatibility table still covers releases through 4.0.14. No product installer was run. The [ChatterMost 0.14.0](https://github.com/HiveMagnus/ChatterMost/blob/v0.14.0/docs/clients.md) and [0.14.3](https://github.com/HiveMagnus/ChatterMost/blob/v0.14.3/docs/clients.md) client guides confirm that background push requires a configured proxy and that the desktop app loads the native web UI.
+
+### Hive 4.1.1, 2026-12-23
+
+Reviewed Hive tags 4.0.15 through 4.1.1, both signed role manifests, the signed extension list, Magnus agent lock, changelog, upgrade and deployment guides. Version 4.0.16 was withdrawn before publication. The Ops journal migration is separate from node and callback cutovers. The 4.1.1 controller preserves Agent ingress ownership.
+
+Updated all fourteen guides and the web walkthroughs against the pinned product tags, including the ChatterMost upgrade table, Emberfold Hermes package, Studio and Chat document handling, HiveMem review permissions, and Magnus Fleet. Lucent stays at 0.6.0 with list 5. Installation and migration examples were reviewed without running them against a host.

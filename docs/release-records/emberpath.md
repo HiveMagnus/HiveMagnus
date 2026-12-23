@@ -33,3 +33,5 @@ Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Adaptive routing scores eligible samples per provider. Console identity administration uses the signed-in person’s Oathweave token. [Tagged release notes](https://github.com/HiveMagnus/Emberpath/blob/v2.14.1/CHANGELOG.md).
 
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, Emberpath runs on Agent servers. Emberpath 2.15.0 adds `OATHWEAVE_AUDIENCE` (an Agent server sets `emberpath@<serverId>`) and `EMBERPATH_IAM_BRIDGE=off`, which stops every call to Oathweave's administration API, and lets an assigned Ops user administer a linked Agent server without a local administrator account. [Tagged release notes](https://github.com/HiveMagnus/Emberpath/blob/v2.15.0/CHANGELOG.md).
+
+Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). An exact three-part TypeSafe Jev version pin now rejects a mismatched direct response. Choose a rolling channel only when a model change is acceptable.

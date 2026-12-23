@@ -148,3 +148,19 @@ Recent-release summary moved from the guide on 2026-12-11:
 Release update, 2026-12-12: [Hive 4.0.7](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.7) keeps the 4.0.6 pins and adds in-place Agent server upgrades; the Upgrade section was reviewed against its `UPGRADING.md` and `deployment/AGENT_SERVERS.md`, and no command was run.
 
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). Hive 4 installs an Ops server and joined Agent servers from two signed manifests, and an existing Hive 3 installation splits from 3.25.9. The guide's install, release and upgrade sections were reviewed against the tag's `deployment/OPS.md`, `AGENT_SERVERS.md`, `SPLIT_MIGRATION.md`, `FIREWALL.md`, `QUICKSTART.md`, `UPGRADING.md` and both manifests; no command was run. Sections not named here still describe the single-installation procedures that the tag's `QUICKSTART.md` keeps for the Hive 3 bridge. [Tagged release notes](https://github.com/HiveMagnus/Hive/blob/v4.0.6/CHANGELOG.md).
+
+Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). Upgrade Ops first. An Agent upgrade with an installer-owned native account now requires the owning Ops configuration.
+
+### Hive 4.0 release summary
+
+- **4.0.14** Requires coordinated backup for installer-owned native Agents. Magnus 4.7.1 and HiveXUI 0.28.0 expose automatic APT updates on eligible nodes.
+- **4.0.13** Adds preference recovery, exact Jev version checks and reviewed list 4 with Lucent 0.6.0. The [Codex Memory preview](https://github.com/HiveMagnus/Hive/blob/v4.0.14/docs/RELEASING.md#optional-codex-memory) is a separate opt-in.
+- **4.0.12** Adds decision review and history with explicit owner approval. Disputed preferences are withheld.
+- **4.0.11** Retires Suite 3 conversion and replaces the unpublished 4.0.10 tag. Adds the Ops review of a fresh Ardent node, scoped Actors links, linked audit collection, credential rotation and link health checks. Upgrade Ops with `--allow-migrations` for Oathweave. Restore the prior backup for a return to 4.0.9.
+- **4.0.9** Preserves browser source addresses for Tailscale access to both consoles.
+- **4.0.8** Supports a separate management hostname on each server.
+- **4.0.7** Upgrades a joined Agent server in place, keeping its installation, data and link. No pin changes.
+- **4.0.6** Pins HiveXUI 0.24.0 for both editions: a calmer default look, a home page for each kind of server, a violet accent on Agent servers, the server name in the top bar, a sidebar filter and sortable tables. No other pin changes, and an upgrade from 4.0.5 has no migration.
+- **4.0.5** Records the Magnus store as `magnus-v2`: an Ops upgrade from 4.0.1 to 4.0.3 needs `--allow-migrations`, and a rollback across it restores the verified pre-migration archive. After a split of a native-migrated suite, Ops keeps the canonical Magnus node HTTPS endpoints for the reviewed node networks.
+- **4.0.2 and 4.0.3** Historical conversion and activation releases. These operations were retired in 4.0.11.
+- **4.0.1** First published Hive 4 release with separate signed Ops and Agent manifests.

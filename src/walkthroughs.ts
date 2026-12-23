@@ -24,7 +24,7 @@ export const demos: Record<DemoId, Demo> = {
       "Lucent is an optional Ardent extension, offered when you create an agent. It starts off and does nothing until you choose a mode. A study runs as an ordinary Ardent task on the agent's own model and keeps its evidence in the profile's journal.",
     requires: [
       `Hive ${HIVE_SUITE_VERSION} with Magnus and Ardent Project Studio, and on the agent's node a Magnus host agent that reports Studio level 7 (this release pins ${pin("magnus-agent")})`,
-      "Ardent 3.8.0 or later; this release stages " + pin("ardent"),
+      "Ardent 3.10.3 or later in the 3.x line. Hive stages " + pin("ardent"),
       "A llama.cpp-compatible model endpoint for the agent",
     ],
     steps: [
@@ -142,7 +142,7 @@ export const demos: Record<DemoId, Demo> = {
       {
         title: "Initialize",
         text: "The installer creates ~/.magnus, generates credentials and a self-signed certificate, starts the server as a systemd user service and prints the API URL.",
-        code: "npx @hivemagnus/magnus@5.0.0 init",
+        code: `npx @hivemagnus/magnus@${pin("magnus")} init`,
         note: "User services start at boot only with lingering enabled: <code>loginctl enable-linger $USER</code>.",
       },
       {
@@ -152,11 +152,11 @@ export const demos: Record<DemoId, Demo> = {
       },
       {
         title: "Add a node",
-        text: "Register the host through the Control API. Enroll its agent with the one-time token, start the service and verify a signed heartbeat.",
+        text: "Register a Hive node with its HTTPS origin or an independent host with its management port. Enroll the agent with a one-time token, start the service and verify a signed heartbeat.",
         note: "Node registration and TLS configuration are host-specific. Follow the complete guide before enabling a remote agent.",
       },
     ],
-    guide: "https://github.com/HiveMagnus/Magnus/blob/v5.0.0/README.md#quick-start-standalone",
+    guide: `https://github.com/HiveMagnus/Magnus/blob/v${pin("magnus")}/README.md#quick-start-standalone`,
     guideLabel: "Magnus installation guide",
   },
   cindertrace: {
