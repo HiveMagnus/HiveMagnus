@@ -13,7 +13,7 @@
 - Optional authenticated HTTP wrapper: `@hivemagnus/emberfold-server`.
 - Hermes context-engine plugin: runs locally and reuses Hermes's configured compression model.
 
-Ardent {{hm.version:ardent}} imports Emberfold 0.11.3 directly. The Hermes plugin 0.2.4 pins core 0.11.2. The examples below use the {{hm.version:emberfold}} packages. Ardent needs no separate Emberfold service; see the [Ardent guide](https://hivemagnus.com/guides/ardent.md). In [Hive](https://hivemagnus.com/guides/hive.md) 4 the optional Emberfold HTTP service runs on Agent servers, never on the Ops server: the `full` profile of the signed Agent server manifest ([`releases/agents/{{hm.suite}}.json`](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/releases/agents/{{hm.suite}}.json)) selects it and the `core` profile does not. Hive {{hm.suite}} pins it at {{hm.version:emberfold}} (since {{hm.since:emberfold}}).
+Ardent {{hm.version:ardent}} imports Emberfold 0.11.3 directly. The separate Hermes plugin 0.5.1 also pins core 0.11.3. The examples below use the {{hm.version:emberfold}} packages. Ardent needs no separate Emberfold service; see the [Ardent guide](https://hivemagnus.com/guides/ardent.md). In [Hive](https://hivemagnus.com/guides/hive.md) 4 the optional Emberfold HTTP service runs on Agent servers, never on the Ops server: the `full` profile of the signed Agent server manifest ([`releases/agents/{{hm.suite}}.json`](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/releases/agents/{{hm.suite}}.json)) selects it and the `core` profile does not. Hive {{hm.suite}} pins it at {{hm.version:emberfold}} (since {{hm.since:emberfold}}).
 
 ## Prerequisites
 
@@ -78,12 +78,16 @@ Ardent fits each model request to its budget with the library's `@hivemagnus/emb
 
 Both records state their limit: they describe request construction and context selection, never model-internal attention. 0.7.0 does not change fitting: `fitModelMessages`, `compactModelMessages` and `describeModelContext` return exactly what they did in 0.6.0, and neither release changes the CLI or the HTTP service beyond the version they report. A consumer switches its fit call to `fitWithManifest` to record reasons. Ardent 3.8.0 and later do, and pass the manifest as `attention` in the `prepared` model-boundary event when a plugin observes the request, which is how [Lucent](https://hivemagnus.com/guides/lucent.md) gets it; requests without an observer are fitted exactly as before. See the README's [attention manifest](https://github.com/HiveMagnus/Emberfold/blob/v0.7.1/README.md#attention-manifest) and the [changelog](https://github.com/HiveMagnus/Emberfold/blob/v0.7.1/CHANGELOG.md).
 
+## Existing Hive providers
+
+If an older Emberfold installation still uses port 4020 for Emberpath, follow the [linked HTTPS route procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#move-an-existing-emberfold-provider-to-the-linked-https-origin). Review the staged change, rehearse the upgrade and test a real summary after activation.
+
 ## Optional Hermes plugin
 
-The repository README pins Hermes plugin `0.2.4` ([release `hermes-v0.2.4`](https://github.com/HiveMagnus/Emberfold/releases/tag/hermes-v0.2.4)) to a reviewed source revision; the plugin is versioned separately and pins core `0.11.2`. Its summarizer sees each excerpt's role and tool calls, and it supports Hermes versions that require explicit compression task registration. Plugins `0.2.0`, `0.1.1` and `0.1.0` are superseded. With Hermes already installed, follow its full onboarding guide:
+The [Hermes plugin 0.5.1](https://github.com/HiveMagnus/Emberfold/releases/tag/hermes-v0.5.1) pins core 0.11.3. It can keep compacting long sessions when a summary fills up. The plugin has its own release schedule. With Hermes already installed, use the exact plugin release commit and follow the onboarding guide.
 
 ```bash
-hermes plugins install HiveMagnus/Emberfold/integrations/emberfold-hermes --ref 1913f43a3d17e2fac23e3041cb941e7ec2c833df --enable
+hermes plugins install HiveMagnus/Emberfold/integrations/emberfold-hermes --ref 69bc002978b1ede86d9501839272b6b27b7479f1 --enable
 hermes emberfold setup
 hermes emberfold status --json
 ```
@@ -94,7 +98,7 @@ Setup has separate dependency and configuration/model-check consent steps; if th
 
 - [API contracts](https://github.com/HiveMagnus/Emberfold/blob/v{{hm.version:emberfold}}/contracts/openapi.json)
 - [Operations and provider setup](https://github.com/HiveMagnus/Emberfold/blob/v{{hm.version:emberfold}}/docs/OPERATIONS.md)
-- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/v{{hm.version:emberfold}}/integrations/emberfold-hermes/README.md)
+- [Hermes onboarding and rollback](https://github.com/HiveMagnus/Emberfold/blob/hermes-v0.5.1/integrations/emberfold-hermes/README.md)
 - [Preservation and security](https://github.com/HiveMagnus/Emberfold/blob/v{{hm.version:emberfold}}/SECURITY.md)
 - [Repository instructions](https://github.com/HiveMagnus/Emberfold/blob/v{{hm.version:emberfold}}/AGENTS.md)
 
@@ -102,6 +106,6 @@ Setup has separate dependency and configuration/model-check consent steps; if th
 
 Reviewed 2026-11-05 against tag `v0.2.1`, commit `f97b7eec1083cbbab79361f6360b8b8412f50bc9`: [README](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/README.md), [CLI package manifest](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/packages/cli/package.json), and [Node requirements](https://github.com/HiveMagnus/Emberfold/blob/f97b7eec1083cbbab79361f6360b8b8412f50bc9/package.json). Core, CLI and server `0.2.1` are on npm as `latest`, and core and CLI are pinned intentionally. The CLI invocation uses the published package's `emberfold` executable with the documented `prepare --input ... --dry-run` arguments; run with `0.2.1`, the synthetic example above exits 0 with the expected result and output identical to `0.1.0`. Follow current docs for later versions. License: Apache-2.0.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). The library, CLI and HTTP service share a release. The checkpoint format is unchanged. The separately versioned Hermes plugin can recover manual compaction from the session binding and committed transcript.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). The HTTP service stays on 0.11.3. Existing installations can stage a linked HTTPS route with hive.sh emberfold-route. The separately released Hermes plugin 0.5.1 pins core 0.11.3.
 
 Earlier release records for this guide are kept in the site repository's [emberfold release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/emberfold.md); what each Emberfold release changed is in its [changelog](https://github.com/HiveMagnus/Emberfold/blob/main/CHANGELOG.md).

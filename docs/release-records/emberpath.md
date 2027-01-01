@@ -35,3 +35,5 @@ Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/rel
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, Emberpath runs on Agent servers. Emberpath 2.15.0 adds `OATHWEAVE_AUDIENCE` (an Agent server sets `emberpath@<serverId>`) and `EMBERPATH_IAM_BRIDGE=off`, which stops every call to Oathweave's administration API, and lets an assigned Ops user administer a linked Agent server without a local administrator account. [Tagged release notes](https://github.com/HiveMagnus/Emberpath/blob/v2.15.0/CHANGELOG.md).
 
 Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). An exact three-part TypeSafe Jev version pin now rejects a mismatched direct response. Choose a rolling channel only when a model change is acceptable.
+
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Legacy dashboard and upgrade routes still work. Their responses link to migration guidance. Review aggregate use on the protected metrics endpoint before moving clients.

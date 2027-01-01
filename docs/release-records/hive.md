@@ -164,3 +164,16 @@ Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/rel
 - **4.0.5** Records the Magnus store as `magnus-v2`: an Ops upgrade from 4.0.1 to 4.0.3 needs `--allow-migrations`, and a rollback across it restores the verified pre-migration archive. After a split of a native-migrated suite, Ops keeps the canonical Magnus node HTTPS endpoints for the reviewed node networks.
 - **4.0.2 and 4.0.3** Historical conversion and activation releases. These operations were retired in 4.0.11.
 - **4.0.1** First published Hive 4 release with separate signed Ops and Agent manifests.
+
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Upgrade Ops first. Check signed heartbeats before updating each linked Agent. This patch preserves the ingress service account and accepts verified evidence from the original split.
+
+## Hive 4.1
+
+- **4.1.1** Preserves the account that reads Agent ingress configuration. For a server created by the original 4.0.3 split, the controller can verify retained split evidence if no initializer receipt exists.
+- **4.1.0** Pairs HiveXUI Fleet with Magnus 5.1, adds the callback journal and uses the Ops HTTPS origin for signed node traffic. Studio previews Word deliverables, Chat accepts PDF and DOCX attachments, and Memory supports evidence-linked review.
+
+## Hive 4.2
+
+- **4.2.0** Added Ardent task access and restricted inference in Emberpath.
+- **4.2.1** Added the linked HTTPS route for existing Emberfold providers and protected key edits against stale metadata.
+- **4.2.2** Updated WebSocket and HTTP dependencies, staged Ardent 3.11.1 and introduced reviewed extension list 8.

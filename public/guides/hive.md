@@ -45,12 +45,11 @@ The release reviewed for the product details below is [Hive {{hm.suite}}](https:
 | Magnus host agent `@hivemagnus/magnus-agent` | every managed host | {{hm.version:magnus-agent}}, with its npm integrity (`agentPackage` in the Agents manifest) |
 | Ardent, staged by the Magnus host agent | Agent | {{hm.version:ardent}} |
 
-The [compatibility matrix](https://hivemagnus.com/compatibility.md) lists the digest of each private datastore image: PostgreSQL {{hm.version:magnus-postgres}} and {{hm.version:cindertrace-postgres}}, Redis {{hm.version:magnus-redis}} and Qdrant {{hm.version:hivemem-qdrant}}. Qdrant 1.18.3 still bundles Zstandard 1.5.x, because no Qdrant release ships 1.6.0 yet; only HiveMem reaches it, on the private network.
+The [compatibility matrix](https://hivemagnus.com/compatibility.md) lists the digest of each private datastore image: PostgreSQL {{hm.version:magnus-postgres}} and {{hm.version:cindertrace-postgres}}, Redis {{hm.version:magnus-redis}} and Qdrant {{hm.version:hivemem-qdrant}}. Only HiveMem reaches Qdrant on the private network.
 
 ### What recent releases changed
 
-- **4.1.1** Preserves the account that reads Agent ingress configuration. For a server created by the original 4.0.3 split, the controller can verify retained split evidence if no initializer receipt exists.
-- **4.1.0** Pairs HiveXUI Fleet with Magnus 5.1, adds the callback journal and uses the Ops HTTPS origin for signed node traffic. Studio previews Word deliverables, Chat accepts PDF and DOCX attachments, and Memory supports evidence-linked review.
+- **{{hm.suite}}** Open a Hermes profile in Fleet to search installed skills and filter by status. The [HiveXUI guide](https://hivemagnus.com/guides/hivexui.md#inspect-hermes-skills) explains what a missing report means.
 - Earlier releases are covered in the [release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hive.md) and the [compatibility matrix](https://hivemagnus.com/compatibility.md).
 
 The optional [Cindertrace collector on Ops](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/OPS.md#cindertrace-and-agent-server-audit) can collect audit records from authorized linked servers. Every release is described in the [changelog](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/CHANGELOG.md) and [UPGRADING](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md).
@@ -177,8 +176,9 @@ An installation migrated with `hive.sh migrate-native` keeps its accounts, roles
 
 Upgrade Ops first. Keep the matching signed controllers, original configurations, Magnus command ledger and stopped backups. Rehearse recovery in isolation for each installation, including native profiles where applicable.
 
-- **From 4.0.20**, target {{hm.suite}} directly. Review the [Magnus callback journal](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-410-shared-https-and-fleet-operations) migration `20261222160000_hive_node_callback_changes`. Only after approval, add `--allow-migrations` to the Ops plan and upgrade. Rollback requires the matching backup and reconciliation of later writes.
-- **From 4.1.0**, leave `--allow-migrations` off. The controller patch keeps the same products. The following commands cover this case.
+- **Crossing the 4.1.0 boundary from 4.0.20** requires a schema review. Review the [Magnus callback journal](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#suite-410-shared-https-and-fleet-operations) migration `20261222160000_hive_node_callback_changes`. Only after approval, add `--allow-migrations` to the Ops plan and upgrade. Rollback requires the matching backup and reconciliation of later writes.
+- **From 4.1.x or earlier 4.2 releases**, review each intervening [upgrade section](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md). Check the native Magnus package, reviewed extensions and installed Ardent profiles. For an Emberfold provider still using port 4020, follow the [linked HTTPS procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#move-an-existing-emberfold-provider-to-the-linked-https-origin) before upgrading that Agent server.
+- **From 4.2.2**, only the console images change. Leave `--allow-migrations` off. Keep Magnus, its native agent and reviewed extension list 8 in place. The following commands cover this path.
 
 ```bash
 ./hive.sh upgrade --config ops.json --release {{hm.suite}}
@@ -193,7 +193,7 @@ Verify direct sign-in, Fleet permissions, existing links and fresh signed heartb
 ./hive.sh doctor --config agents.json --release {{hm.suite}}
 ```
 
-Stop if the ingress file or ownership differs from the expected state. For a completed 4.0.3 split without an initializer receipt, follow the [original split evidence procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#upgrading-an-existing-agent-server). Verify the signed receipt, ingress, link, Chat where installed and a fresh heartbeat before continuing. Update native agent packages separately.
+Stop if the ingress file or ownership differs from the expected state. For a completed 4.0.3 split without an initializer receipt, follow the [original split evidence procedure](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/deployment/AGENT_SERVERS.md#upgrading-an-existing-agent-server). Verify the signed receipt, ingress, link, Chat where installed and a fresh heartbeat before continuing. On paths that change the native agent version, update those packages separately.
 
 **Existing listeners.** The journal migration leaves registrations in place. [Move signed node traffic to Ops HTTPS](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#move-linked-nodes-to-the-ops-https-origin) and [preview each callback change](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/UPGRADING.md#move-callbacks-to-the-hive-server-origin) separately. Verify signed traffic in both directions before retiring old routes. For an uncertain result, retrieve the signed receipt before taking further action. Do not replay the command.
 
@@ -363,6 +363,6 @@ The npm launcher `@hivemagnus/hive` and the other 1.x npm packages are the legac
 
 Reviewed 2026-11-14 against tag `v3.8.0`, commit `2fe6f690556ff75d47b76301eb6cc8e5c25a4a91`: [README](https://github.com/HiveMagnus/Hive/blob/v3.8.0/README.md), [deployment overview](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/README.md), [installation guide](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/QUICKSTART.md), [full profile](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/FULL.md), [native migration](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/MIGRATE_NATIVE.md), [backups](https://github.com/HiveMagnus/Hive/blob/v3.8.0/deployment/BACKUPS.md), [upgrading](https://github.com/HiveMagnus/Hive/blob/v3.8.0/UPGRADING.md), [advisory remediation](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/ADVISORY_REMEDIATION.md), [releasing](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/RELEASING.md), [Hive Registry API](https://github.com/HiveMagnus/Hive/blob/v3.8.0/docs/hive-registry-api.md), [release launcher](https://github.com/HiveMagnus/Hive/blob/v3.8.0/scripts/suite/release-launcher.sh), the [changelog](https://github.com/HiveMagnus/Hive/blob/v3.8.0/CHANGELOG.md) entries for 3.0.0 to 3.8.0, `releases/3.8.0.json` and the `hive.sh --help` text. No installation command was run for this review. Release notes: [3.8.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.8.0). The default command clones the launcher and uses `--release latest`; exact versions remain supported. Follow current docs for later releases. License: Apache-2.0.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Upgrade Ops first. Check signed heartbeats before updating each linked Agent. This patch preserves the ingress service account and accepts verified evidence from the original split.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). Only the two HiveXUI images change from 4.2.2. Upgrade Ops first and check each linked server after its upgrade. No migration flag or native agent update is needed on this path.
 
 Earlier release records for this guide are kept in the site repository's [hive release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hive.md); what each Hive release changed is in its [changelog](https://github.com/HiveMagnus/Hive/blob/main/CHANGELOG.md).

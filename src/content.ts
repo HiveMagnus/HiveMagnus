@@ -48,7 +48,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "HiveXUI",
     role: "Browser UI · one sign-in",
     job: "The browser UI, in an Ops edition and an Agents edition",
-    detail: "The single browser UI of a Hive installation, built from one code base in two editions. Hive:Magnus Ops covers the fleet, identity, security, Embermend, Studio and the list of Agent servers; Hive:Magnus Agents covers one Agent server's models, memory, skills and chat. Each shows sections only for the products installed. It is a static TypeScript and React application with a dark and a light theme and no backend of its own. Every call goes to the owning product's API with your own credentials.",
+    detail: "The single browser UI of a Hive installation, built from one code base in two editions. Hive:Magnus Ops covers the fleet, identity, security, Embermend, Studio and the list of Agent servers; Hive:Magnus Agents covers one Agent server's models, memory, skills and chat. In Ops, open a Hermes profile to search its installed skills and see which are enabled. Each console shows only installed products. It is a static TypeScript and React application with a dark and a light theme and no backend of its own. Every call goes to the owning product's API with your own credentials.",
     href: "https://github.com/HiveMagnus/HiveXUI",
     guide: "/guides/hivexui.md",
     connections: [
@@ -78,7 +78,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "Emberpath",
     role: "Models · routing · telemetry",
     job: "One OpenAI-compatible endpoint in front of your models",
-    detail: "An OpenAI-compatible model gateway with a separate administration API. Clients talk to one endpoint; Emberpath picks an upstream provider, fails over when it is safe to, enforces per-key quotas and records a trace for every request. A request can also ask for optional cognitive signals, such as token log probabilities and sample agreement, each with its provenance. Administrators sign in through Oathweave in the browser. It runs on each Agent server. Inference services stay external: it routes to them and never installs or manages them.",
+    detail: "An OpenAI-compatible model gateway with a separate administration API. Clients talk to one endpoint; Emberpath picks an upstream provider, fails over when it is safe to, enforces per-key quotas and records a trace for every request. A request can also ask for optional cognitive signals, such as token log probabilities and sample agreement, each with its provenance. Administrators can restrict each inference key to selected models, providers and local function tools. They sign in through Oathweave in the browser. It runs on each Agent server. Inference services stay external: it routes to them and never installs or manages them.",
     href: "https://github.com/HiveMagnus/Emberpath",
     guide: "/guides/emberpath.md",
     connections: [
@@ -136,7 +136,7 @@ export const projects: Record<ProjectId, Project> = {
     name: "Ardent",
     role: "Agent runtime · tasks · tools",
     job: "A durable runtime where your agents do their work",
-    detail: `A headless agent runtime with durable tasks, typed tools, scheduled jobs and a task journal. Run it on its own or let Magnus manage it. In Hive 4 its profiles run on Agent servers, beside the products they use, and on other nodes bound to an Agent server; the Ops server refuses them. It uses a pinned Emberfold library for context fitting, can connect to HiveMem and ChatterMost, and takes plugins such as Lucent. Hive ${HIVE_SUITE_VERSION} ships no Ardent container: the Magnus host agent stages the pinned package, Magnus installs it, and you create a profile with New Agent in Hive:Magnus Ops.`,
+    detail: `A headless agent runtime with durable tasks, typed tools, scheduled jobs and a task journal. Run it on its own or let Magnus manage it. In Hive 4 its profiles run on Agent servers, beside the products they use, and on other nodes bound to an Agent server; the Ops server refuses them. Operators can grant tools and network access by task context. Ardent uses a pinned Emberfold library for context fitting, can connect to HiveMem and ChatterMost, and takes plugins such as Lucent. Hive ${HIVE_SUITE_VERSION} ships no Ardent container: the Magnus host agent stages the pinned package, Magnus installs it, and you create a profile with New Agent in Hive:Magnus Ops.`,
     href: "https://github.com/HiveMagnus/Ardent",
     guide: "/guides/ardent.md",
     connections: [
@@ -449,7 +449,7 @@ export const areas: Record<ProjectId, Area> = {
   magnus: {
     captures: fleetCaptures,
     title: "Know your fleet.",
-    copy: "Open /fleet in HiveXUI to check node health, run jobs and manage rollouts. Hive nodes use their server’s HTTPS address. Independent hosts keep their own management port.",
+    copy: "Open /fleet in HiveXUI to check node health, run jobs and manage rollouts. Search installed skills by Hermes profile or review an Ardent agent’s access before assigning work. Hive nodes use their server’s HTTPS address. Independent hosts keep their own management port.",
     points: ["Check runtime versions and advisories", "Operate jobs and managed agents", "Preview and verify callback changes"],
     extra: `<div class="response-note"><h4>The web terminal stays off.</h4><p>It runs through a separate fleet gateway that holds the SSH key, so neither the browser nor the Magnus API does. Until you deploy it, HiveXUI offers no terminal. Opening one needs an ADMIN link, the terminal permission, identity verified in the last five minutes and an approved host key.</p><a href="https://github.com/HiveMagnus/Magnus/tree/main/services/fleet-gateway" target="_blank" rel="noopener noreferrer">Fleet gateway security model ${icon("external")}</a></div>`,
   },

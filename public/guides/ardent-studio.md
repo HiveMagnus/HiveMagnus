@@ -6,7 +6,11 @@
 
 **{{hm.version:ardentstudio}} in Hive {{hm.suite}}.** Open a Word deliverable to review headings and tables. Select a paragraph or a passage in a table cell to comment on it. Download the original if a preview is unavailable.
 
-## New in 0.14.0
+## Before assigning work
+
+Open the Ardent access report in Studio to see which tools and network requests the profile permits. A host operator controls these grants in [Ardent](https://hivemagnus.com/guides/ardent.md#review-task-access). Check the report again after a policy change and profile restart.
+
+## Project memory
 
 In Hive 4, Studio runs on the Ops server and HiveMem on Agent servers. From 0.14.0 a project keeps the HiveMem Agent server chosen when it was created, for its workspace, knowledge writes and source retirements; creation uses the person's current permissions on Agent servers. Store schema 18 records that server on each placed project and queued retirement. 0.13.2 updates the HiveMem SDK to 1.4.0 and the Magnus browser contracts to 4.5.0. Since 0.13.1, task history is filtered by state and conversation in SQLite and paged with a cursor; since 0.13.0, actions a person requests in Magnus use that person's exchanged Oathweave token.
 
@@ -128,6 +132,6 @@ Expected result: the service listens on `127.0.0.1:8097` by default and serves i
 
 Reviewed 2026-11-12 against tag `v0.2.0`, commit `7f1279f2726ad9665c1de24eb5168d98548bb8a1`, the version Hive `v3.1.1` pins: [README](https://github.com/HiveMagnus/ArdentStudio/blob/v0.2.0/README.md) and [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/v0.2.0/CHANGELOG.md), with the Hive [full-profile guide](https://github.com/HiveMagnus/Hive/blob/v3.1.1/deployment/FULL.md#ardent-project-studio) and `releases/3.1.1.json`. The later `v0.2.1` security patch requires the patched Node.js lines and updates Hono; its README changes only the Node.js requirement. No installation command was run against an operational environment. License: Apache-2.0.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Open a Word deliverable to review headings and tables. Select a paragraph or a passage in a table cell to comment on it. Download the original if a preview is unavailable.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). Studio 0.17.1 uses the Magnus 5.2.0 contracts. Check the access report in HiveXUI before assigning work to a managed Ardent profile.
 
 Earlier release records for this guide are kept in the site repository's [ardent-studio release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/ardent-studio.md); what each Ardent Project Studio release changed is in its [changelog](https://github.com/HiveMagnus/ArdentStudio/blob/main/CHANGELOG.md).

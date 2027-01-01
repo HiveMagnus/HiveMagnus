@@ -87,3 +87,13 @@ export function slug(heading) {
     .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, "")
     .replace(/ /g, "-");
 }
+
+// Hive uses both "Suite X.Y: title" and "Suite X.Y.Z title" in UPGRADING.md.
+export function suiteUpgradeAnchors(markdown) {
+  const anchors = new Map();
+  for (const line of markdown.split(/\r?\n/)) {
+    const heading = line.match(/^## (Suite (\d+\.\d+(?:\.\d+)?)(?::? +.+)?)$/);
+    if (heading && !anchors.has(heading[2])) anchors.set(heading[2], slug(heading[1]));
+  }
+  return anchors;
+}

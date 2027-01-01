@@ -6,7 +6,17 @@
 
 **{{hm.version:hivexui}} in Hive {{hm.suite}}.** Use Fleet to register a Hive node by HTTPS origin. Independent hosts need their management port. In Actors, select an authorized Agent server to recover enrollment receipts. Studio previews Word files while Chat offers document downloads.
 
-## New in 0.22.2 to 0.24.0
+## Inspect Hermes skills
+
+In the Ops console, open **Fleet → Hermes profiles** and choose **Skills** on the profile. The same inventory is available from Hermes installations, a node’s Hermes card and Agent 360. Select **Enabled** or **Disabled** and search by name, category or source. Changing profiles clears the previous search and filter.
+
+- **Not reported** means the latest observation has no skill list for that profile. A named profile never borrows the default list.
+- **No skills installed on this profile** means the profile reported an empty list.
+- If entries are unreadable, the console counts readable entries and flags omissions. Check the report before treating a skill as absent.
+
+Fleet and Studio also show the access reported by Ardent. On the Agent console, edit Emberpath key restrictions without changing server-managed identity fields. Reload the key before retrying an edit rejected for a stale revision.
+
+## Earlier edition changes
 
 HiveXUI 0.22.2 serves the image from NGINX on Chainguard Wolfi, with the same non-root UID and read-only runtime. 0.23.0 adds build editions: one source tree builds the `suite` UI with every product, the `ops` UI for a Hive 4 Ops server and the `agents` UI for an Agent server, published as the images `hivexui`, `hivexui-ops` and `hivexui-agents`. 0.24.0 gives the Ops and Agents editions their own home page and a top bar that names the server, adds a filter box to the sidebar and sortable columns to the shared table, and makes scanlines, panel corner brackets and glowing headings opt-in.
 
@@ -160,6 +170,6 @@ From 0.10.2, **Submit test** on an Ardent profile under **Magnus** sends a UUID 
 
 From 0.10.3, the ChatterMost section vendors ChatterMost 0.7.1's browser conversation contract: requests ChatterMost now refuses, such as reaction names with path, query or markup characters and over-long profile, channel and post fields, stop in the browser with the contract error, and removing a reaction encodes every segment of its request path.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Use Fleet to register a Hive node by HTTPS origin. Independent hosts need their management port. In Actors, select an authorized Agent server to recover enrollment receipts. Studio previews Word files while Chat offers document downloads.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). In HiveXUI 0.34.0, inspect skills per Hermes profile and filter by enabled status. Fleet and Studio also show Ardent access, and the Emberpath editor checks metadata revisions.
 
 Earlier release records for this guide are kept in the site repository's [hivexui release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hivexui.md); what each HiveXUI release changed is in its [changelog](https://github.com/HiveMagnus/HiveXUI/blob/main/CHANGELOG.md).

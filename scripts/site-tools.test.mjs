@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { compatibilityMarkdown, crossedRules, llmsFull } from "./lib/generate.mjs";
-import { codeBlocks, headingAnchors, markdownLinks, slug } from "./lib/markdown.mjs";
+import { codeBlocks, headingAnchors, markdownLinks, slug, suiteUpgradeAnchors } from "./lib/markdown.mjs";
 import { homepageVersions, loadVersions, renderTokens, sinceRelease } from "./lib/site-data.mjs";
 
 const release = (version, published, components, extra = {}) => ({
@@ -106,4 +106,18 @@ test("links outside code and fenced blocks", () => {
   const markdown = "See [a](https://a.example/x) and <https://b.example/>.\n`[no](https://c.example)`\n```bash\ncurl https://d.example\n```\n![img](/i.png \"t\")";
   assert.deepEqual(markdownLinks(markdown).map(link => link.url), ["https://a.example/x", "https://b.example/", "/i.png"]);
   assert.deepEqual(codeBlocks(markdown).map(block => [block.lang, block.code]), [["bash", "curl https://d.example"]]);
+});
+
+test("suite upgrades link both heading formats and keep the first exact version", () => {
+  const anchors = suiteUpgradeAnchors([
+    "## Suite 3.0: Patched datastore runtime",
+    "## Suite 4.3.0 Hermes profile skills",
+    "## Suite 4.3.0: Another section",
+    "### Suite 4.3.1 A subsection",
+    "## Suite 4.3.2-rc.1 Private",
+  ].join("\r\n"));
+  assert.deepEqual([...anchors], [
+    ["3.0", "suite-30-patched-datastore-runtime"],
+    ["4.3.0", "suite-430-hermes-profile-skills"],
+  ]);
 });
