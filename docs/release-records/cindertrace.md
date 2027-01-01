@@ -33,3 +33,5 @@ Release update, 2026-12-02: [Hive 3.21.3](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Cindertrace applies retention in bounded, resumable batches and pairs deleted events with their receipts. Review the 0.13.0 UDP binding and collector credential requirements for standalone upgrades. [Tagged release notes](https://github.com/HiveMagnus/Cindertrace/blob/v0.13.1/CHANGELOG.md).
 
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, Cindertrace and its collector run on the Ops server. Cindertrace 0.14.0 discovers audit feeds from approved Agent servers, adds ChatterMost and Emberfold audit sources and keeps a checkpoint per installation; it has no migration. [Tagged release notes](https://github.com/HiveMagnus/Cindertrace/blob/v0.14.0/CHANGELOG.md).
+
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Standalone Compose uses HiveXUI Ops 0.31.0 in local mode. Upgrades recognize digest-pinned UI images and keep scripts readable by the container under a private umask.

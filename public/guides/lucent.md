@@ -4,7 +4,7 @@
 
 [Agent index](https://hivemagnus.com/llms.txt) · [Repository](https://github.com/HiveMagnus/Lucent) · [README at 0.6.0](https://github.com/HiveMagnus/Lucent/blob/v0.6.0/README.md) · [Acceptance ledger](https://github.com/HiveMagnus/Lucent/blob/v0.6.0/ACCEPTANCE.md) · [Changelog](https://github.com/HiveMagnus/Lucent/blob/v0.6.0/CHANGELOG.md)
 
-**0.6.0 in Hive {{hm.suite}}.** Signed list 5 pairs Lucent 0.6.0 with Ardent {{hm.version:ardent}}. Lucent starts off. The separate Linux Codex Memory preview requires manual installation and opt-in.
+**0.6.0 in Hive {{hm.suite}}.** Signed list 8 pairs Lucent 0.6.0 with Ardent {{hm.version:ardent}}. Lucent starts off. The separate Linux Codex Memory preview requires manual installation and opt-in.
 
 The [saved-choice walkthrough](https://github.com/HiveMagnus/Lucent/blob/v0.6.0/JUST_THIS_ONCE.md) demonstrates a temporary override, withdrawal and interrupted delivery in disposable Ardent sessions. A host must explicitly integrate the preference ledger. The [Codex Memory preview](https://github.com/HiveMagnus/Hive/blob/v{{hm.suite}}/docs/RELEASING.md#optional-codex-memory) runs separately on a Linux workstation. Upgrading Hive leaves Codex settings unchanged.
 
@@ -18,7 +18,7 @@ Lucent is young. Its acceptance ledger separates what has run live from what has
 
 Lucent is not a component of the Hive manifest and has no container. [Magnus](https://hivemagnus.com/guides/magnus.md#lucent-for-ardent-agents) installs it on a fleet host as part of an Ardent agent. In Hive 4, Ardent profiles, and so Lucent, run on Agent servers or on nodes bound to one, never on the Ops server; the Magnus and Studio screens named below are in the UI of the Ops server:
 
-- Hive {{hm.suite}} pins Magnus {{hm.version:magnus}}, whose host agent stages Ardent {{hm.version:ardent}}. Signed list 5 includes Lucent 0.6.0 for this core. Install the signed list before updating managed packages. The node verifies the archive and installed files and replaces an earlier reviewed Lucent in place. An unrecognized archive stops the update for review.
+- Hive {{hm.suite}} pins Magnus {{hm.version:magnus}}, whose host agent stages Ardent {{hm.version:ardent}}. Signed list 8 includes Lucent 0.6.0 for this core. Install the signed list before updating managed packages. The node verifies the archive and installed files and replaces an earlier reviewed Lucent in place. An unrecognized archive stops the update for review.
 - In [HiveXUI](https://hivemagnus.com/guides/hivexui.md#lucent-and-the-cognitive-lab) {{hm.version:hivexui}}, **Enable Lucent** is on the Model step of Magnus's New Agent, in the Magnus section and behind **New agent** in Studio. It is offered on a node that reports the reviewed package. Magnus checks the package's version, npm archive integrity and package-tree digest in the preflight and in the install, and the node keeps the reviewed package across profile restarts.
 - The operator's view is the Cognitive Lab, a Studio area beside Team, Room and Agents, served by [Ardent Project Studio](https://hivemagnus.com/guides/ardent-studio.md) {{hm.version:ardentstudio}} through Magnus's allow-listed Lucent relay. The relay needs a node agent that reports Studio level 7, which the Magnus 4.2.0 host agent and later do. The Lab's changes (mode, policy rollback, review decisions) run as a linked Magnus administrator.
 - A stopped profile with Lucent 0.2 counts as idle, so that native backups and upgrades can run, only from Ardent 3.8.3.
@@ -130,6 +130,6 @@ Follow the [README](https://github.com/HiveMagnus/Lucent/blob/v0.6.0/README.md) 
 
 ## Source review
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Signed list 5 pairs Lucent 0.6.0 with Ardent 3.10.5. Lucent starts off. The separate Linux Codex Memory preview requires manual installation and opt-in.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). Signed extension list 8 includes Lucent 0.4.0 and 0.6.0 for Ardent 3.11.1. Enabling Lucent remains a separate profile choice.
 
 Earlier releases are covered in the [Lucent release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/lucent.md). What each Lucent release changed is in its [changelog](https://github.com/HiveMagnus/Lucent/blob/main/CHANGELOG.md).

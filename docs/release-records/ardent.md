@@ -37,3 +37,5 @@ Release update, 2026-12-02: [Hive 3.22.0](https://github.com/ChefTaco/hive/relea
 Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/releases/tag/v3.25.0). Ardent 3.10.1 reuses verified checkpoints and loads only the uncovered journal tail. Review the 3.10.0 upgrade notes before moving an earlier profile to this line. [Tagged release notes](https://github.com/HiveMagnus/Ardent/blob/v3.10.1/CHANGELOG.md).
 
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, Ardent profiles run on Agent servers and Magnus refuses them on the Ops server. The Magnus 4.6.0 host agent stages Ardent 3.10.2, which only updates the Canvas Word codec to 1.3.0 since 3.10.1. No installation command was run for this review. [Tagged release notes](https://github.com/HiveMagnus/Ardent/blob/v3.10.2/CHANGELOG.md).
+
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Ardent uses Emberfold 0.11.3 for context fitting and compaction. Existing checkpoints remain readable. Updating the host agent stages the package. Stop managed profiles before installing it.

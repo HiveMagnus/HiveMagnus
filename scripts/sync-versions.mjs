@@ -19,7 +19,7 @@ import { readSignedSuiteManifest } from "./lib/hive-manifests.mjs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { hiveReleaseDates } from "./lib/release-dates.mjs";
-import { slug } from "./lib/markdown.mjs";
+import { suiteUpgradeAnchors } from "./lib/markdown.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const output = join(root, "data", "versions.json");
@@ -43,11 +43,7 @@ const published = await hiveReleaseDates();
 if (!published.has(`v${current}`)) throw new Error(`v${current} is not a published Hive release.`);
 
 // Release sections of UPGRADING.md at the current tag, by version ("3.14.3") or minor line ("3.6").
-const upgradingSections = new Map();
-for (const line of gitText(args.hive, "show", `v${current}:UPGRADING.md`).split("\n")) {
-  const heading = line.match(/^## (Suite (\d+\.\d+(?:\.\d+)?):.*)$/);
-  if (heading && !upgradingSections.has(heading[2])) upgradingSections.set(heading[2], slug(heading[1]));
-}
+const upgradingSections = suiteUpgradeAnchors(gitText(args.hive, "show", `v${current}:UPGRADING.md`));
 const upgradingAnchor = version => upgradingSections.get(version) ?? upgradingSections.get(version.split(".").slice(0, 2).join(".")) ?? null;
 
 const previous = existsSync(output) ? JSON.parse(readFileSync(output, "utf8")) : {};

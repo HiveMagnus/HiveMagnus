@@ -11,3 +11,5 @@ Release update, 2026-12-04: [Hive 3.25.0](https://github.com/HiveMagnus/Hive/rel
 Release update, 2026-12-11: [Hive 4.0.6](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.6). In Hive 4, profiles that run Lucent are on Agent servers, and New Agent and the Cognitive Lab are in the UI of the Ops server. The reviewed Lucent version is unchanged: 0.3.2 is the latest tag, and the Magnus 4.6.0 host agent still carries reviewed Lucent 0.3.1. No installation or study command was run for this review. [Tagged release notes](https://github.com/HiveMagnus/Lucent/blob/v0.4.0/CHANGELOG.md).
 
 Release update, 2026-12-15: [Hive 4.0.14](https://github.com/HiveMagnus/Hive/releases/tag/v4.0.14). Reviewed list 4 includes Lucent 0.6.0 for Ardent 3.10.3. It starts off. The separate Linux Codex Memory preview requires explicit installation.
+
+Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Signed list 5 pairs Lucent 0.6.0 with Ardent 3.10.5. Lucent starts off. The separate Linux Codex Memory preview requires manual installation and opt-in.

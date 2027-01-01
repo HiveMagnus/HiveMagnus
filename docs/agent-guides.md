@@ -520,3 +520,11 @@ Checked the [Magnus 5.0.0 installer](https://github.com/HiveMagnus/Magnus/blob/v
 Reviewed Hive tags 4.0.15 through 4.1.1, both signed role manifests, the signed extension list, Magnus agent lock, changelog, upgrade and deployment guides. Version 4.0.16 was withdrawn before publication. The Ops journal migration is separate from node and callback cutovers. The 4.1.1 controller preserves Agent ingress ownership.
 
 Updated all fourteen guides and the web walkthroughs against the pinned product tags, including the ChatterMost upgrade table, Emberfold Hermes package, Studio and Chat document handling, HiveMem review permissions, and Magnus Fleet. Lucent stays at 0.6.0 with list 5. Installation and migration examples were reviewed without running them against a host.
+
+### Hive 4.3.0, 2027-01-01
+
+Reviewed the signed Ops and Agent manifests from 4.2.0 through 4.3.0, their release dates, the upgrade matrix and the tagged controller guides. The compatibility matrix now links upgrade headings with or without a colon. From 4.2.2 the only image changes are the two HiveXUI editions. The release notes describe the operator checks for both consoles.
+
+Checked HiveXUI 0.34.0 profile inventories against the component and browser tests, Ardent 3.11.1 task access against its configuration guide, and Magnus 5.2.2 against its agent shrinkwrap and changelog. Reviewed the signed extension list for Lucent, Emberpath 2.18.1 policy edits, Ardent Studio 0.17.1 contracts, and the Oathweave 2.15.1, HiveSkills 1.15.2, Cindertrace 0.15.1 and Embermend 0.10.2 changelogs. Checked ChatterMost 0.15.1 against its distribution policy and upgrade guide and the independent Emberfold Hermes 0.5.1 release against its pinned core and onboarding instructions.
+
+The release lab exercised both installation roles and an upgrade from 4.2.2. The website review checked the command examples against tagged source without installing the standalone products. Previous guide records are in [release records](release-records/).

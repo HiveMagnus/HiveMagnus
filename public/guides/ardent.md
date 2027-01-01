@@ -6,7 +6,11 @@
 
 **{{hm.version:ardent}} in Hive {{hm.suite}}.** Ardent uses Emberfold 0.11.3 for context fitting and compaction. Existing checkpoints remain readable. Updating the host agent stages the package. Stop managed profiles before installing it.
 
-## New in 3.10.2
+## Review task access
+
+Use [`task_access`](https://github.com/HiveMagnus/Ardent/blob/v{{hm.version:ardent}}/docs/configuration.md#task-access) in profile YAML to grant tools and network access by context. Restart the profile after editing it. Omitting the section preserves existing behavior. An empty object blocks all model tools and task-scoped fetches. The management API cannot edit this section. Check authenticated status or the access report in Fleet or Studio before assigning work.
+
+## Earlier runtime changes
 
 Ardent 3.10.2 updates the Canvas Word codec to 1.3.0 and changes nothing else. Since 3.10.1, Ardent reuses verified checkpoints and loads only the part of the transcript that a checkpoint does not cover. Read the 3.10.0 upgrade notes before moving an earlier profile to this line: peer mission ceilings, the management token and `.env` checks, A2A transport rules and Codex isolation can each stop a profile after the upgrade. In Hive 4, Ardent profiles run on Agent servers, never on the Ops server.
 
@@ -125,6 +129,6 @@ Ardent 3.0 replaced `better-sqlite3` with the pinned Node-API SQLite driver. Pro
 
 Reviewed 2026-11-12 against tag `v3.1.2`, commit `58c4b35034ea20a3400f04e9f131012cba4df471`: [README](https://github.com/HiveMagnus/Ardent/blob/v3.1.2/README.md), [changelog](https://github.com/HiveMagnus/Ardent/blob/v3.1.2/CHANGELOG.md) and [package manifest](https://github.com/HiveMagnus/Ardent/blob/v3.1.2/package.json). npm resolves `@hivemagnus/ardent` to `3.1.2` as `latest`. Suite management was reviewed again on 2026-11-13 against Hive `v3.7.0` [Magnus host agents](https://github.com/HiveMagnus/Hive/blob/v3.7.0/deployment/FULL.md#magnus-host-agents) and [installation guide](https://github.com/HiveMagnus/Hive/blob/v3.7.0/deployment/QUICKSTART.md#8-upgrade), and Magnus `v2.9.1`, whose host-agent lock pins Ardent `3.1.2`. No installation command was run against an operational environment. License: Apache-2.0.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Ardent uses Emberfold 0.11.3 for context fitting and compaction. Existing checkpoints remain readable. Updating the host agent stages the package. Stop managed profiles before installing it.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). Ardent 3.11.1 updates the WebSocket dependency used by Mattermost. The 3.11 line adds per-context task access and reports it in authenticated status.
 
 Earlier release records for this guide are kept in the site repository's [ardent release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/ardent.md); what each Ardent release changed is in its [changelog](https://github.com/HiveMagnus/Ardent/blob/main/CHANGELOG.md).

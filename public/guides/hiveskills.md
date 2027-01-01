@@ -77,6 +77,6 @@ Expected result: `check` validates TLS, configuration and storage without creati
 
 Reviewed 2026-11-06 against `main` commit `aa4fa782509912a95584738d12b3e4b343b19dc9`, documentation added after tag `v1.3.1`: [README](https://github.com/HiveMagnus/HiveSkills/blob/aa4fa782509912a95584738d12b3e4b343b19dc9/README.md). The commands follow its container example and were run with throwaway containers against the image the [1.3.1 release](https://github.com/HiveMagnus/HiveSkills/releases/tag/v1.3.1) publishes, which is the image Hive installs. Original attribution and migration history are preserved. License: Apache-2.0.
 
-Release update, 2026-12-23: [Hive 4.1.1](https://github.com/HiveMagnus/Hive/releases/tag/v4.1.1). Standalone Compose uses the current HiveSkills image. Existing managed installations still use their pinned launcher for upgrades and rollback. The registry uses shared SQLite version and transaction checks.
+Release update, 2027-01-01. [Hive 4.3.0](https://github.com/HiveMagnus/Hive/releases/tag/v4.3.0). HiveSkills 1.15.2 updates Hono to 4.13.28. No storage or configuration migration is required.
 
 Earlier release records for this guide are kept in the site repository's [hiveskills release records](https://github.com/HiveMagnus/HiveMagnus/blob/main/docs/release-records/hiveskills.md); what each HiveSkills release changed is in its [changelog](https://github.com/HiveMagnus/HiveSkills/blob/main/CHANGELOG.md).

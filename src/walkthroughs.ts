@@ -121,7 +121,7 @@ export const demos: Record<DemoId, Demo> = {
         text: "Visit the HTTPS origin you configured and sign in on Oathweave's page, with a passkey or your password and MFA code; re-authentication before a sensitive action goes there too. Each server has its own HiveXUI: the Ops console shows the Ops products, and an Agent server's console shows the products installed on that server.",
         code: "https://hive.example.com/",
         kind: "address",
-        note: "Sign in on the Ops address with the bootstrap account you named during setup, then add a passkey or an authenticator app and create an account for each person. An Agent server's console sends you to Ops to sign in. <code>sudo ./scripts/console-certificate.sh schedule --config FILE</code> renews a Tailscale certificate weekly through <code>hive.sh tls-refresh</code>. <code>./hive.sh status --config installation.json</code> and <code>./hive.sh doctor --config installation.json</code> report what is running on that server.",
+        note: "Sign in on the Ops address with the bootstrap account you named during setup, then add a passkey or an authenticator app and create an account for each person. An Agent server's console sends you to Ops to sign in. When upgrading from 4.2.2, check sign-in and signed heartbeats on Ops before updating each linked server. <code>sudo ./scripts/console-certificate.sh schedule --config FILE</code> renews a Tailscale certificate weekly through <code>hive.sh tls-refresh</code>. <code>./hive.sh status --config installation.json</code> and <code>./hive.sh doctor --config installation.json</code> report what is running on that server.",
       },
     ],
     guide: "/guides/hive.md",
@@ -153,7 +153,7 @@ export const demos: Record<DemoId, Demo> = {
       {
         title: "Add a node",
         text: "Register a Hive node with its HTTPS origin or an independent host with its management port. Enroll the agent with a one-time token, start the service and verify a signed heartbeat.",
-        note: "Node registration and TLS configuration are host-specific. Follow the complete guide before enabling a remote agent.",
+        note: "After enrollment, open <strong>Hermes profiles</strong> in Fleet on a node that runs Hermes. Select a profile’s skill count and filter by <strong>Disabled</strong>. A missing report means the inventory is unknown. See <a href='/guides/hivexui.md#inspect-hermes-skills'>profile skills</a>.",
       },
     ],
     guide: `https://github.com/HiveMagnus/Magnus/blob/v${pin("magnus")}/README.md#quick-start-standalone`,
